@@ -1,0 +1,17 @@
+# Registro de decisiones
+
+Cada decisión: fecha, quién decide, contexto, alternativas descartadas. Nada que contradiga el GDD entra sin aprobación explícita de rama.
+
+| # | Fecha | Decisión | Decide | Contexto y alternativas |
+|---|---|---|---|---|
+| 001 | 2026-12-21 | Motor: Unity 6 (6.7 LTS) con C# | rama | GDD §23 reserva la elección al diseñador. Evaluados Godot 4.8 (.NET 10) y Unreal 5. Unity 7 (CoreCLR) se evaluará cuando esté estable; no se migra durante el prototipo. |
+| 002 | 2026-12-21 | Lógica de reglas en biblioteca C# pura (C# 9, netstandard2.1), sin dependencias de Unity | Propuesta de Claude, plan aprobado | Permite tests sin motor y compartir reglas entre servidor de sistema y backend. |
+| 003 | 2026-12-21 | Repositorio privado nuevo en el GitHub de rama | rama | — |
+| 004 | 2026-12-21 | Planeta de prueba de familia rocosa; nombres de materiales del §5 [P] como marcadores | rama | Los nombres siguen siendo provisionales. |
+| 005 | 2026-12-21 | La lógica del inventario en cuadrícula se adelanta a la etapa 6 (fase 1); interfaz completa en fase 2 | rama | La minería de la fase 1 necesita almacenamiento. |
+| 006 | 2026-12-21 | Desarrollo en solitario; máquina de desarrollo Windows 11 con RTX 3060 Ti | rama | Referencia para pruebas con clientes reales. No define requisitos mínimos de PC. |
+
+## Pendientes técnicos
+
+- Librería de red (FishNet o Netcode for GameObjects; plan B: LiteNetLib propio). Se decide en la etapa 1.
+- Hosting, orquestación, presupuesto, anti-cheat (GDD §25).
