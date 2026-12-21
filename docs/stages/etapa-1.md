@@ -33,3 +33,12 @@ Nada de esta etapa es contenido final: escenas, tamaños y valores son de prueba
   "Linux Dedicated Server Build Support" en Unity Hub.
 - Los radios de planeta son de prueba: el tamaño real está pendiente en el GDD (§4, [P]).
 - FishNet Pro (lag compensation, Network LOD) es de pago; no hace falta en esta etapa. Se decidirá antes del combate (fase 5).
+
+## 1a: cómo probarlo
+- Escena: `Assets/Astralware/Scenes/Prueba1a_Esfera.unity`, generada con el menú
+  *Astralware → Prueba técnica → Crear escena 1a (esfera)* (o `-executeMethod Astralware.Game.Editor.PrototypeSceneBuilder.BuildSphereTest`).
+- Planeta de prueba: icosfera de nivel 6 (81.920 triángulos), radio 500 m, centro a 10.000 km del origen del sistema.
+- Controles: WASD, ratón, Shift correr, Ctrl o C agacharse, Espacio saltar, Esc libera el cursor.
+- Tests automáticos (PlayMode): aterrizar y quedarse en el suelo; caminar ~1,5 km a 10.000 km del origen con recentrado,
+  sin despegarse ni hundirse más de 10 cm; saltar y volver al suelo.
+- Código compartido en la biblioteca de reglas: `Vector3d`, `FloatingOrigin`, `RadialGravity`, `IcosphereBuilder` (con tests xUnit).
