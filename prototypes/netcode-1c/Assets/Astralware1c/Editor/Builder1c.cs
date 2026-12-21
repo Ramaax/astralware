@@ -2,6 +2,7 @@
 
 using System.IO;
 using Unity.Netcode;
+using Unity.Netcode.Hybrid;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -38,6 +39,8 @@ namespace Astralware.Netcode1c.Editor
                 target = BuildTarget.StandaloneWindows64,
                 // Desarrollo: la red simulada de Unity Netcode solo existe en builds de desarrollo.
                 options = BuildOptions.Development,
+                // La red simulada de Unity Netcode solo se compila con NETCODE_DEBUG.
+                extraScriptingDefines = new[] { "NETCODE_DEBUG" },
             };
             var report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
@@ -67,12 +70,23 @@ namespace Astralware.Netcode1c.Editor
                 }
             }
 
-            var config = AssetDatabase.LoadAssetAtPath<NetcodeConfig>(ConfigPath);
+            // Una sola configuración global: la que crea el paquete al importarse (Assets/NetcodeConfig.asset), o una propia
+            // si no existe. Dos configuraciones en la build no están soportadas.
+            var settings = NetcodeClientAndServerSettings.instance;
+            var config = settings.GlobalNetcodeConfig;
             if (config == null)
             {
                 config = ScriptableObject.CreateInstance<NetcodeConfig>();
                 config.Reset();
                 AssetDatabase.CreateAsset(config, ConfigPath);
+                settings.GlobalNetcodeConfig = config;
+                SaveSettings(settings);
+            }
+
+            var configPath = AssetDatabase.GetAssetPath(config);
+            if (configPath != ConfigPath && AssetDatabase.LoadAssetAtPath<NetcodeConfig>(ConfigPath) != null)
+            {
+                AssetDatabase.DeleteAsset(ConfigPath);
             }
 
             // Arranque manual (Netcode.Listen / Connect) y 30 ticks por segundo, como FishNet en 1b.
@@ -84,13 +98,22 @@ namespace Astralware.Netcode1c.Editor
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
 
+            // Versiones anteriores de este constructor añadían su configuración a los recursos precargados: se limpia.
             var preloaded = new System.Collections.Generic.List<Object>(PlayerSettings.GetPreloadedAssets());
-            preloaded.RemoveAll(o => o == null);
-            if (!preloaded.Contains(config))
+            if (preloaded.RemoveAll(o => o == null || (o is NetcodeConfig && o != config)) > 0)
             {
-                preloaded.Add(config);
                 PlayerSettings.SetPreloadedAssets(preloaded.ToArray());
             }
+
+            Debug.Log($"[1c] Configuración global de Unity Netcode: {AssetDatabase.GetAssetPath(config)}, 30 ticks, arranque manual");
+        }
+
+        private static void SaveSettings(NetcodeClientAndServerSettings settings)
+        {
+            // Save es interno en el paquete; sin guardar, la asignación se pierde al cerrar el editor.
+            var save = typeof(NetcodeClientAndServerSettings).GetMethod("Save",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, System.Type.EmptyTypes, null);
+            save?.Invoke(settings, null);
         }
 
         /// <summary>Prefab del jugador y escena.</summary>

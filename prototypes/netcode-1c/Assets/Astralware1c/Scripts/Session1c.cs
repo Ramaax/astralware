@@ -146,6 +146,12 @@ namespace Astralware.Netcode1c
         private void StartClient()
         {
             _started = true;
+            if (Application.isBatchMode)
+            {
+                // Sin ventana, sin límite iría a cientos de FPS y gastaría CPU de más (comparación con 1b).
+                Application.targetFrameRate = 60;
+            }
+
             var port = Port();
             Netcode.Connect(NetworkEndpoint.Parse(_address, port));
             Debug.Log($"[1c] Cliente conectando a {_address}:{port}");

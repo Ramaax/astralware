@@ -5,7 +5,8 @@
     "Astralware.Netcode1c",
     "Astralware.Core",
     "Unity.NetCode",
-    "Unity.Entities"
+    "Unity.Entities",
+    "Unity.NetCode.Authoring.Hybrid"
   ],
   "includePlatforms": [
     "Editor"

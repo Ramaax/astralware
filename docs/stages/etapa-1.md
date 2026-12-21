@@ -97,7 +97,7 @@ Servidor: tick medio 0,10 ms, p99 0,15 ms; máximo ~48 ms solo en los primeros s
 La carga real se mide en 1d.
 
 ## 1c: misma prueba con Unity Netcode 7.3 (GhostObjects)
-Estado: código escrito, pendiente de compilar y medir en el PC de rama.
+Estado: compila y funciona en el PC de rama (importación 112 s, build 220 s); medición preliminar abajo.
 
 - **Versión**: Unity Netcode (`com.unity.netcode`, antes Netcode for Entities) **7.3.0**, publicada el 6/12/2026, en lugar
   de la 7.2.0/NGO 3.2 del plan: es la última y corrige errores de GhostObjects. NGO 3.2 solo hace falta para mezclar con
@@ -112,3 +112,19 @@ Estado: código escrito, pendiente de compilar y medir en el PC de rama.
 - **Red simulada**: solo en el cliente y en builds de desarrollo, con `--loadNetworkSimulatorJsonFile`.
 - Limitaciones anunciadas por Unity para GhostObjects (primera iteración): sin API de relevancia propia (área de interés)
   más allá de la de ECS, sin suavizado de errores de predicción, sin objetos colocados en escena, sin pooling.
+
+### Medición preliminar 1c frente a 1b (21/12/2026, misma PC, servidor + 2 bots, 65 s)
+
+| | 1c red local | 1c red simulada | 1b (FishNet) local | 1b (FishNet) simulada |
+|---|---|---|---|---|
+| RTT medio | 22 ms | 126 ms | 2-5 ms | 137-144 ms |
+| Corrección media / máx. tras aparecer | 0,05 / 0,14 cm | 0,05 / 0,14 cm | 0,001 / 0,00 cm | 0,001 / 0,01 cm |
+| Distancia recorrida por bot | ~400 m | ~400 m | ~400 m | ~400 m |
+| CPU del servidor (% de un núcleo) | 6,9 % | 8,4 % | 18,2 % | 18,6 % |
+| Memoria del servidor (en uso) | 300 MB | 301 MB | 215 MB | 215 MB |
+
+Notas: las correcciones de las dos son imperceptibles (umbral 10 cm). La CPU de los clientes 1c (~175 %) se debía a que
+corrían sin límite de fotogramas en modo sin ventana; se corrigió (60 FPS) y se repite. Los proyectos no son idénticos
+(1b usa URP) y es una sola corrida por caso. El ancho de banda de 1c no se midió. La red simulada de Unity Netcode solo
+existe con `NETCODE_DEBUG` en la build (corregido en el constructor). Aviso sin efecto visible: "Cannot register prefab!
+Prefab JugadorGhost is already registered."
