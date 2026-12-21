@@ -10,11 +10,15 @@ Videojuego multijugador de supervivencia espacial PvP para PC (Steam). Nombre de
 
 ## Estado
 
-Etapa 0 (fundaciones) sin empezar. Todavía no hay código.
+Etapa 0 (fundaciones) completada, pendiente de revisión. Ver [docs/stages/etapa-0.md](docs/stages/etapa-0.md).
+
+```
+dotnet test Astralware.slnx
+```
 
 ## Stack
 
-- Motor: Unity 6.7 LTS, C#.
+- Motor: Unity 6000.7.1f1 (6.7 LTS), C#.
 - Biblioteca de reglas: C# 9 / .NET Standard 2.1, independiente del motor.
 - Backend: ASP.NET Core (.NET 10). Persistencia: PostgreSQL.
 - Red: FishNet o Netcode for GameObjects, se elige en la etapa 1.

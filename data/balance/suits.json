@@ -1,0 +1,27 @@
+{
+  "source": "GDD §7",
+  "status": {
+    "plateHp": "confirmed",
+    "hp": "balance",
+    "plates": "confirmed",
+    "inventoryColumns": "balance",
+    "inventoryRows": "balance"
+  },
+  "notes": [
+    "hp: T1 = 100 y T10 = 150 están confirmados; los intermedios son [B].",
+    "plates: cada tier añade un slot de placa (confirmado)."
+  ],
+  "plateHp": 10,
+  "tiers": [
+    { "tier": 1, "hp": 100, "plates": 1, "inventoryColumns": 6, "inventoryRows": 3 },
+    { "tier": 2, "hp": 106, "plates": 2, "inventoryColumns": 6, "inventoryRows": 4 },
+    { "tier": 3, "hp": 111, "plates": 3, "inventoryColumns": 6, "inventoryRows": 5 },
+    { "tier": 4, "hp": 117, "plates": 4, "inventoryColumns": 6, "inventoryRows": 6 },
+    { "tier": 5, "hp": 122, "plates": 5, "inventoryColumns": 6, "inventoryRows": 7 },
+    { "tier": 6, "hp": 128, "plates": 6, "inventoryColumns": 6, "inventoryRows": 8 },
+    { "tier": 7, "hp": 133, "plates": 7, "inventoryColumns": 6, "inventoryRows": 9 },
+    { "tier": 8, "hp": 139, "plates": 8, "inventoryColumns": 6, "inventoryRows": 10 },
+    { "tier": 9, "hp": 144, "plates": 9, "inventoryColumns": 6, "inventoryRows": 11 },
+    { "tier": 10, "hp": 150, "plates": 10, "inventoryColumns": 6, "inventoryRows": 12 }
+  ]
+}

@@ -12,6 +12,7 @@ Cada decisión: fecha, quién decide, contexto, alternativas descartadas. Nada q
 | 006 | 2026-12-21 | Desarrollo en solitario; máquina de desarrollo Windows 11 con RTX 3060 Ti | rama | Referencia para pruebas con clientes reales. No define requisitos mínimos de PC. |
 | 007 | 2026-12-21 | Titanio y onboarding: el jugador nuevo no tiene titanio en su sistema recién nacido y debe viajar a sistemas más antiguos para conseguirlo. Es intencional. | rama | Cierra OPEN_QUESTIONS #1. El salto requiere carbono refinado (T1), disponible desde el inicio. |
 | 008 | 2026-12-21 | Traje: cada jugador tiene un único traje, instalado en una sola base. El ropero de las demás bases indica en qué base está, sin poder interactuar ni quitarlo. Solo se gestiona en la base donde está instalado. Se pierde si la estrella de esa base muere; no se puede robar en un raid. | rama | Corregida el mismo día (la primera versión decía que el slot era global). Confirma el [B] del §7 (no robable en raid). Confirmado además: (a) se reaparece con el traje en cualquier base propia; (b) para cambiarlo de base se desmonta como ítem 3×3 y se transporta, y desmontado puede perderse al morir o ser robado; (c) si la estrella destruye su base, se reaparece con traje T1 por defecto. |
+| 009 | 2026-12-21 | Versión de Unity fijada en 6000.7.1f1 (Unity 6.7 LTS), instalada desde Unity Hub. Se desinstala la 6000.7.0f1. | Claude, por delegación de rama | El proyecto se creó con 6000.7.0f1; 6000.7.1f1 es un parche de la misma LTS. Trabajar solo con el Hub simplifica el flujo. |
 
 ## Pendientes técnicos
 

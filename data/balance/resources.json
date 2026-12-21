@@ -1,0 +1,18 @@
+{
+  "source": "GDD §4",
+  "status": {
+    "stackSize": "confirmed",
+    "appearsAtRemainingHours": "confirmed",
+    "manualExtraction": "confirmed"
+  },
+  "notes": [
+    "appearsAtRemainingHours null = disponible desde el nacimiento de la estrella.",
+    "T4 aparece 'cuando restan menos de 12 h'; se trata el instante exacto del umbral como disponible."
+  ],
+  "tiers": [
+    { "tier": 1, "stackSize": 1000, "appearsAtRemainingHours": null, "manualExtraction": true },
+    { "tier": 2, "stackSize": 100, "appearsAtRemainingHours": 168, "manualExtraction": true },
+    { "tier": 3, "stackSize": 50, "appearsAtRemainingHours": 72, "manualExtraction": false },
+    { "tier": 4, "stackSize": 10, "appearsAtRemainingHours": 12, "manualExtraction": false }
+  ]
+}

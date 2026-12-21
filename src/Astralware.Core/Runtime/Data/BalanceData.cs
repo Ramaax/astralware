@@ -1,0 +1,158 @@
+#nullable enable
+
+using System.Collections.Generic;
+
+namespace Astralware.Core.Data
+{
+    /// <summary>
+    /// Todos los datos de balance cargados desde data/balance/.
+    /// </summary>
+    public sealed class BalanceData
+    {
+        /// <summary>universe.json</summary>
+        public UniverseData Universe { get; }
+
+        /// <summary>resources.json</summary>
+        public ResourcesData Resources { get; }
+
+        /// <summary>suits.json</summary>
+        public SuitsData Suits { get; }
+
+        /// <summary>storage.json</summary>
+        public StorageData Storage { get; }
+
+        /// <summary>Crea el conjunto de datos.</summary>
+        public BalanceData(UniverseData universe, ResourcesData resources, SuitsData suits, StorageData storage)
+        {
+            Universe = universe;
+            Resources = resources;
+            Suits = suits;
+            Storage = storage;
+        }
+    }
+
+    /// <summary>
+    /// Base de todos los archivos: cada campo lleva su estado de diseño y su referencia al GDD.
+    /// </summary>
+    public abstract class DataFile
+    {
+        /// <summary>Sección del GDD de la que salen los valores.</summary>
+        public string Source { get; set; } = "";
+
+        /// <summary>Estado de diseño de cada campo, por nombre de campo JSON.</summary>
+        public Dictionary<string, DesignStatus> Status { get; set; } = new Dictionary<string, DesignStatus>();
+
+        /// <summary>Notas libres sobre los valores.</summary>
+        public List<string> Notes { get; set; } = new List<string>();
+
+        /// <summary>Estado de un campo. Lanza si el archivo no lo declara.</summary>
+        public DesignStatus StatusOf(string field)
+        {
+            if (Status.TryGetValue(field, out var status))
+            {
+                return status;
+            }
+
+            throw new BalanceDataException($"El campo '{field}' no declara su estado de diseño.");
+        }
+    }
+
+    /// <summary>Universo y ciclo estelar (GDD §3, §4, §20).</summary>
+    public sealed class UniverseData : DataFile
+    {
+        /// <summary>Vida de cada estrella en horas reales.</summary>
+        public int StarLifetimeHours { get; set; }
+
+        /// <summary>Avisos de muerte estelar, en horas antes de la muerte.</summary>
+        public List<int> DeathWarningHours { get; set; } = new List<int>();
+
+        /// <summary>Intervalo entre nacimientos de sistemas en régimen estable.</summary>
+        public int SystemBirthIntervalHours { get; set; }
+
+        /// <summary>Máximo de sistemas por galaxia.</summary>
+        public int MaxSystemsPerGalaxy { get; set; }
+
+        /// <summary>Planetas por sistema.</summary>
+        public int PlanetsPerSystem { get; set; }
+
+        /// <summary>Slots fijos de bases flotantes por sistema.</summary>
+        public int BaseSlotsPerSystem { get; set; }
+
+        /// <summary>Máximo de jugadores conectados por sistema.</summary>
+        public int MaxPlayersPerSystem { get; set; }
+
+        /// <summary>Duración del ciclo día/noche. Pendiente [P].</summary>
+        public int? DayNightCycleMinutes { get; set; }
+    }
+
+    /// <summary>Tiers de recursos (GDD §4).</summary>
+    public sealed class ResourcesData : DataFile
+    {
+        /// <summary>Un elemento por tier, T1 a T4.</summary>
+        public List<ResourceTierData> Tiers { get; set; } = new List<ResourceTierData>();
+    }
+
+    /// <summary>Reglas de un tier de recurso.</summary>
+    public sealed class ResourceTierData
+    {
+        /// <summary>Número de tier, de 1 a 4.</summary>
+        public int Tier { get; set; }
+
+        /// <summary>Unidades máximas por stack.</summary>
+        public int StackSize { get; set; }
+
+        /// <summary>
+        /// Horas restantes de vida de la estrella a partir de las cuales aparece el tier.
+        /// Null: disponible desde el nacimiento.
+        /// </summary>
+        public int? AppearsAtRemainingHours { get; set; }
+
+        /// <summary>Si se puede extraer a mano (si no, solo automática).</summary>
+        public bool ManualExtraction { get; set; }
+    }
+
+    /// <summary>Trajes (GDD §7).</summary>
+    public sealed class SuitsData : DataFile
+    {
+        /// <summary>HP que aporta cada placa.</summary>
+        public int PlateHp { get; set; }
+
+        /// <summary>Un elemento por tier, T1 a T10.</summary>
+        public List<SuitTierData> Tiers { get; set; } = new List<SuitTierData>();
+    }
+
+    /// <summary>Valores de un tier de traje.</summary>
+    public sealed class SuitTierData
+    {
+        /// <summary>Número de tier, de 1 a 10.</summary>
+        public int Tier { get; set; }
+
+        /// <summary>Integridad base (la salud del jugador).</summary>
+        public int Hp { get; set; }
+
+        /// <summary>Slots de placa.</summary>
+        public int Plates { get; set; }
+
+        /// <summary>Columnas del inventario personal.</summary>
+        public int InventoryColumns { get; set; }
+
+        /// <summary>Filas del inventario personal.</summary>
+        public int InventoryRows { get; set; }
+    }
+
+    /// <summary>Almacenamiento (GDD §8).</summary>
+    public sealed class StorageData : DataFile
+    {
+        /// <summary>Columnas de la caja estándar integrada de base.</summary>
+        public int BaseBoxColumns { get; set; }
+
+        /// <summary>Filas de la caja estándar integrada de base.</summary>
+        public int BaseBoxRows { get; set; }
+
+        /// <summary>Accesos directos de la barra rápida.</summary>
+        public int QuickbarSlots { get; set; }
+
+        /// <summary>Minutos que tarda en desaparecer un objeto tirado al suelo.</summary>
+        public int DroppedItemLifetimeMinutes { get; set; }
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "com.astralware.core",
+  "displayName": "Astralware Core",
+  "version": "0.0.1",
+  "unity": "6000.0",
+  "description": "Biblioteca de reglas de Astralware, independiente del motor.",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+  }
+}
