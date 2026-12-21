@@ -135,7 +135,7 @@ namespace Astralware.Netcode1c
             _started = true;
             if (Application.isBatchMode)
             {
-                Application.targetFrameRate = 120;
+                Application.targetFrameRate = 60;
             }
 
             var port = Port();

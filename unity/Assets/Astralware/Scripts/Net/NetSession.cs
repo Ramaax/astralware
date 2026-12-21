@@ -145,8 +145,10 @@ namespace Astralware.Game.Net
             _chosen = true;
             if (Application.isBatchMode)
             {
-                // Sin ventana no hace falta ir más rápido que el tick; se deja margen para medir.
-                Application.targetFrameRate = 120;
+                // Sin ventana basta con 60 fotogramas por segundo (el tick es 30). FishNet aplica su propio límite al
+                // arrancar el servidor, así que se fija en su ServerManager. Mismo valor que la prueba 1c.
+                _network!.ServerManager.SetFrameRate(60);
+                Application.targetFrameRate = 60;
             }
 
             var port = TryGetArg("-port", out var p) && ushort.TryParse(p, out var parsed) ? parsed : DefaultPort;
@@ -157,6 +159,11 @@ namespace Astralware.Game.Net
         private void StartClient()
         {
             _chosen = true;
+            if (Application.isBatchMode)
+            {
+                Application.targetFrameRate = 60;
+            }
+
             var port = TryGetArg("-port", out var p) && ushort.TryParse(p, out var parsed) ? parsed : DefaultPort;
             _network!.ClientManager.StartConnection(_address, port);
             Debug.Log($"[1b] Cliente conectando a {_address}:{port}");
