@@ -18,7 +18,7 @@ dotnet test Astralware.slnx
 
 ## Stack
 
-- Motor: Unity 6.7 LTS, C#.
+- Motor: Unity 6000.7.1f1 (6.7 LTS), C#.
 - Biblioteca de reglas: C# 9 / .NET Standard 2.1, independiente del motor.
 - Backend: ASP.NET Core (.NET 10). Persistencia: PostgreSQL.
 - Red: FishNet o Netcode for GameObjects, se elige en la etapa 1.

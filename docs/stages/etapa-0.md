@@ -25,7 +25,7 @@ Estado: completada el 21/12/2026, pendiente de tu revisión.
   Con esa lectura salen los 2 sistemas con T4 del §4.
 
 ## Resultado
-- Proyecto Unity en `unity/`, creado con la plantilla `urp-blank` de Unity 6000.7.0f1.
+- Proyecto Unity en `unity/`, creado con la plantilla `urp-blank` de Unity 6000.7.0f1 y actualizado a 6000.7.1f1 (DECISIONS #009).
 - `Packages/manifest.json` referencia `com.astralware.core` (`file:../../src/Astralware.Core`) y `com.unity.nuget.newtonsoft-json` 3.2.1.
 - `productName` = Astralware. `companyName` sigue en DefaultCompany (pendiente de que rama lo defina).
 - Unity 6.7 marcaba tres advertencias en Core (CS8632, UAL0010, UAL0013); se corrigieron con `#nullable enable` por archivo y sin campos estáticos.

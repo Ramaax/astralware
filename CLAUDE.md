@@ -26,7 +26,7 @@ Juego multijugador de supervivencia espacial PvP para Steam. Diseñador y único
   Los pendientes valen `null` y se leen con `PendingDesignException.Require`.
 - `tests/Astralware.Core.Tests`: xUnit. `ConfirmedRulesTests` bloquea los valores confirmados del GDD:
   si falla, se cambió una regla confirmada y hace falta aprobación de rama.
-- `unity/`: proyecto Unity 6.7 LTS (cliente y servidor dedicado). Servidor autoritativo siempre.
+- `unity/`: proyecto Unity 6000.7.1f1 (6.7 LTS; cliente y servidor dedicado). Servidor autoritativo siempre.
 - Todo lo que dependa del tiempo recibe `IServerClock`; nunca leer la hora del sistema en reglas.
 - La compilación .NET sale a `artifacts/` para que Unity no importe bin/obj.
 
