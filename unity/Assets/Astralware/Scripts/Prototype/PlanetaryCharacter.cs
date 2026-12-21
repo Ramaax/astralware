@@ -149,9 +149,26 @@ namespace Astralware.Game.Prototype
 
         private bool CheckGround(Vector3 up)
         {
+            // El lanzamiento arranca bien arriba, dentro de la propia cápsula: si al caer el personaje
+            // se hunde unos centímetros en la malla, la esfera inicial no queda solapada con el suelo
+            // (un SphereCast ignora lo que ya solapa al empezar). La propia cápsula se descarta.
             var radius = _capsule!.radius * 0.9f;
-            var origin = _body!.position + up * (radius + 0.05f);
-            return Physics.SphereCast(origin, radius, -up, out _, 0.15f, ~0, QueryTriggerInteraction.Ignore);
+            var origin = _body!.position + up * (radius + GroundProbeLift);
+            var count = Physics.SphereCastNonAlloc(origin, radius, -up, _groundHits,
+                GroundProbeLift + GroundTolerance, ~0, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < count; i++)
+            {
+                if (_groundHits[i].collider != _capsule)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
+
+        private const float GroundProbeLift = 0.5f;
+        private const float GroundTolerance = 0.1f;
+        private readonly RaycastHit[] _groundHits = new RaycastHit[8];
     }
 }

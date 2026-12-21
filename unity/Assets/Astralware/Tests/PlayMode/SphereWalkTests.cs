@@ -101,9 +101,12 @@ namespace Astralware.Game.Tests
             yield return new WaitForSeconds(0.3f);
             var peak = world.Planet.AltitudeAt(world.Player.transform.position);
             yield return new WaitForSeconds(1.5f);
+            var landed = world.Planet.AltitudeAt(world.Player.transform.position);
+            Debug.Log($"[1a] Salto: altura máxima medida {peak:F2} m, altura al final {landed:F3} m");
 
             Assert.That(peak, Is.GreaterThan(0.5f), "Debería haber saltado");
-            Assert.That(world.Player.IsGrounded, Is.True, "Debería haber aterrizado");
+            Assert.That(world.Player.IsGrounded, Is.True, $"Debería haber aterrizado (altura {landed:F3} m)");
+            Assert.That(landed, Is.InRange(-0.1f, 0.1f), "Debería quedar apoyado sobre la superficie");
         }
     }
 }

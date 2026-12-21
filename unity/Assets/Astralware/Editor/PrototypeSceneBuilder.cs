@@ -20,9 +20,13 @@ namespace Astralware.Game.Editor
         [MenuItem("Astralware/Prueba técnica/Crear escena 1a (esfera)")]
         public static void BuildSphereTest()
         {
+            EnsureFolder("Assets/Astralware/Scenes");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             SphereTestWorld.Build(new SphereTestSettings());
-            EditorSceneManager.SaveScene(scene, SphereTestScenePath);
+            if (!EditorSceneManager.SaveScene(scene, SphereTestScenePath))
+            {
+                throw new System.InvalidOperationException($"No se pudo guardar la escena en {SphereTestScenePath}");
+            }
 
             var scenes = EditorBuildSettings.scenes;
             foreach (var s in scenes)
@@ -37,6 +41,19 @@ namespace Astralware.Game.Editor
             ArrayUtility.Add(ref scenes, new EditorBuildSettingsScene(SphereTestScenePath, true));
             EditorBuildSettings.scenes = scenes;
             Debug.Log($"Escena creada y añadida a la build: {SphereTestScenePath}");
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path))
+            {
+                return;
+            }
+
+            var slash = path.LastIndexOf('/');
+            var parent = path.Substring(0, slash);
+            EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, path.Substring(slash + 1));
         }
     }
 }
