@@ -5,7 +5,9 @@ Ninguna se resuelve sin decisión de rama. Al cerrarse, se mueve a DECISIONS.md.
 ## Bloquean fases 2 a 3
 
 1. ~~Titanio y onboarding~~: cerrada, ver DECISIONS.md #007.
-2. **Modelo del traje (§6, §7).** ¿El traje puesto es un objeto físico que sale de la base o sigue instalado como plantilla de reaparición? ¿Qué se pierde al morir?
+2. **Modelo del traje: parcialmente cerrada** (DECISIONS.md #008). Falta confirmar:
+    - Si el traje ya no se pierde nunca, ni al morir ni cuando la estrella destruye una base (el §7 decía que se perdía con su base).
+    - Si se puede seguir desmontando como ítem 3×3, comprando y vendiendo (§7), y qué pasa al instalar un traje comprado cuando el slot ya tiene uno.
 3. **Mesa de investigación y tier de base (§15, §17).** Mesa con conocimientos de base alta instalada en base baja; dónde se fabrica; qué mesa se usa si hay varias.
 4. **Buffer sin refinador (§10).** ¿Destruye material o solo se llena?
 5. **Proporción 2:1 (§11).** ¿Refinado o procesado?
