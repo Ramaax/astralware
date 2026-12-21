@@ -44,7 +44,7 @@ Nada de esta etapa es contenido final: escenas, tamaños y valores son de prueba
 - Código compartido en la biblioteca de reglas: `Vector3d`, `FloatingOrigin`, `RadialGravity`, `IcosphereBuilder` (con tests xUnit).
 
 ## 1b: servidor y 2 clientes con FishNet 4.7.5
-Estado: funciona en el PC de rama con servidor sin ventana y 2 clientes bot; falta que rama lo pruebe con dos ventanas.
+Estado: **verificada**. rama la probó con dos ventanas y red simulada mala (21/12/2026): "funcionan bien".
 
 - **Arquitectura**: el movimiento está en la biblioteca de reglas (`Astralware.Core.Movement.PlanetaryMotor`, 14 tests xUnit),
   determinista y sin Rigidbody (DECISIONS #011). La prueba 1a usa el mismo motor.
@@ -81,3 +81,17 @@ Pendiente de esta medición: comprobar que los bots se movían (se añadió la d
 las correcciones de la aparición (resumen "tras la aparición") y ver de dónde sale el tick máximo de ~44 ms (probablemente
 el primer tick o la aparición). El firewall de Windows tiene reglas que bloquean `astralware.exe` en redes públicas:
 no afecta a la prueba en una sola PC; para conectar otra computadora rama tendrá que permitirlo.
+
+### Medición final de 1b (tras los ajustes de aparición y medición)
+Servidor sin ventana + 2 clientes bot, ~62 s, 50 ms por sentido y 2 % de pérdida simulados. Sin errores.
+
+| Medida | Cliente 1 | Cliente 2 | Umbral |
+|---|---|---|---|
+| RTT medio | 134 ms | 135 ms | (prueba con ≥ 100 ms) |
+| Corrección del propio movimiento tras aparecer: media / p99 / máx | 0,001 / 0,003 / 0,00 cm | 0,001 / 0,003 / 0,00 cm | < 10 cm |
+| Corrección al aparecer | 0,00 cm | 0,00 cm | — |
+| Distancia recorrida por el bot | 405 m | 384 m | (comprueba que se movía) |
+| Bajada por cliente | 5,2 KB/s | 5,3 KB/s | ≤ 8 KB/s |
+
+Servidor: tick medio 0,10 ms, p99 0,15 ms; máximo ~48 ms solo en los primeros segundos (conexión de los clientes).
+La carga real se mide en 1d.
