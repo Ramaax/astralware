@@ -48,7 +48,7 @@ namespace Astralware.Game.Editor
             networkGo.AddComponent<NetworkManager>();
             var transportManager = networkGo.AddComponent<TransportManager>();
             var tugboat = networkGo.AddComponent<Tugboat>();
-            SetReference(transportManager, "_transport", tugboat);
+            transportManager.Transport = tugboat;
             var spawner = networkGo.AddComponent<PlayerSpawner>();
             spawner.SetPlayerPrefab(prefab);
             spawner.Spawns = CreateSpawns(settings.PlanetRadius);
@@ -154,19 +154,6 @@ namespace Astralware.Game.Editor
             }
 
             return spawns;
-        }
-
-        private static void SetReference(Object target, string property, Object value)
-        {
-            var so = new SerializedObject(target);
-            var p = so.FindProperty(property);
-            if (p == null)
-            {
-                throw new System.InvalidOperationException($"{target.GetType().Name} no tiene el campo {property}");
-            }
-
-            p.objectReferenceValue = value;
-            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void AddToBuildSettings(string path)
