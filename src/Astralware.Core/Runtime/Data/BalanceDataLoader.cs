@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,7 +16,9 @@ namespace Astralware.Core.Data
     /// </summary>
     public static class BalanceDataLoader
     {
-        private static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
+        // Sin campos estáticos: Unity 6.7 exige atributos propios del motor en clases con estado
+        // estático (UAL0010/UAL0013) y esta biblioteca no depende de Unity.
+        private static JsonSerializerSettings CreateSettings() => new JsonSerializerSettings
         {
             ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy() },
             Converters = { new StringEnumConverter(new CamelCaseNamingStrategy()) },
@@ -84,7 +88,7 @@ namespace Astralware.Core.Data
         {
             try
             {
-                return JsonConvert.DeserializeObject<T>(json, Settings)
+                return JsonConvert.DeserializeObject<T>(json, CreateSettings())
                     ?? throw new BalanceDataException($"'{file}' está vacío.");
             }
             catch (JsonException ex)

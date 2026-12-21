@@ -19,6 +19,8 @@ Juego multijugador de supervivencia espacial PvP para Steam. Diseñador y único
 ## Arquitectura
 - `src/Astralware.Core`: reglas en C# puro. **C# 9 y netstandard2.1** (Unity 6 usa Mono). Sin `record`,
   sin `init`, sin namespaces de archivo, sin APIs que no existan en .NET Standard 2.1.
+  Cada archivo empieza con `#nullable enable` (Unity ignora el `<Nullable>` del csproj).
+  Sin campos estáticos: Unity 6.7 avisa (UAL0010/UAL0013) y pide atributos del motor.
   Es a la vez proyecto .NET y paquete local de Unity (`package.json`, `Runtime/Astralware.Core.asmdef`).
 - `data/balance/`: valores en JSON. Cada campo declara su estado (`confirmed`, `balance`, `pending`).
   Los pendientes valen `null` y se leen con `PendingDesignException.Require`.

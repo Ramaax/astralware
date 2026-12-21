@@ -1,3 +1,5 @@
+#nullable enable
+
 namespace Astralware.Core.Data
 {
     /// <summary>
