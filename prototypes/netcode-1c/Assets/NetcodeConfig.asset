@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.NetCode::Unity.Netcode.NetcodeConfig
   m_Version: 1
   m_NetcodeVersion: -1
-  EnableClientServerBootstrap: 1
+  EnableClientServerBootstrap: 0
   HostWorldModeSelection: 1
   PartialTickModeSelection: 1
   PhysicsRunMode: 2
   AutomaticStateReplication: 1
   ClientServerTickRate:
-    SimulationTickRate: 60
+    SimulationTickRate: 30
     PredictedFixedStepSimulationTickRatio: 1
-    NetworkTickRate: 0
+    NetworkTickRate: 30
     MaxSimulationStepsPerFrame: 1
     MaxSimulationStepBatchSize: 4
     TargetFrameRateMode: 0
