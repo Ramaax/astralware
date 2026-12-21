@@ -95,3 +95,20 @@ Servidor sin ventana + 2 clientes bot, ~62 s, 50 ms por sentido y 2 % de pérdid
 
 Servidor: tick medio 0,10 ms, p99 0,15 ms; máximo ~48 ms solo en los primeros segundos (conexión de los clientes).
 La carga real se mide en 1d.
+
+## 1c: misma prueba con Unity Netcode 7.3 (GhostObjects)
+Estado: código escrito, pendiente de compilar y medir en el PC de rama.
+
+- **Versión**: Unity Netcode (`com.unity.netcode`, antes Netcode for Entities) **7.3.0**, publicada el 6/12/2026, en lugar
+  de la 7.2.0/NGO 3.2 del plan: es la última y corrige errores de GhostObjects. NGO 3.2 solo hace falta para mezclar con
+  NetworkObjects, que esta prueba no usa.
+- **Proyecto aparte**: `prototypes/netcode-1c/` (ver su README). Unity Netcode trae Entities y Burst y arranca sus mundos
+  automáticamente; separado no toca el proyecto principal y se puede borrar si se elige FishNet.
+- **Mismo motor** (`PlanetaryMotor`), mismo planeta, mismos marcadores, mismos bots, 30 ticks por segundo, predicción solo
+  en el dueño (los demás interpolados), como en 1b.
+- **Medición equivalente**: corrección = cuánto cambia la predicción de un tick al repetirla tras recibir el estado del
+  servidor. El ancho de banda no se mide por API (Unity Netcode lo muestra en su Profiler). En el servidor se mide el trabajo
+  por fotograma, que incluye la simulación de Unity Netcode.
+- **Red simulada**: solo en el cliente y en builds de desarrollo, con `--loadNetworkSimulatorJsonFile`.
+- Limitaciones anunciadas por Unity para GhostObjects (primera iteración): sin API de relevancia propia (área de interés)
+  más allá de la de ECS, sin suavizado de errores de predicción, sin objetos colocados en escena, sin pooling.
