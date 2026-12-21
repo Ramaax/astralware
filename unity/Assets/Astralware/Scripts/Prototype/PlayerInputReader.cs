@@ -51,7 +51,7 @@ namespace Astralware.Game.Prototype
             var look = Cursor.lockState == CursorLockMode.Locked ? mouse.delta.ReadValue() : Vector2.zero;
             var crouch = keyboard.leftCtrlKey.isPressed || keyboard.cKey.isPressed;
 
-            _character.SetInput(move, look, keyboard.leftShiftKey.isPressed, crouch, keyboard.spaceKey.wasPressedThisFrame);
+            _character.SetInput(move, look, keyboard.leftShiftKey.isPressed, crouch, keyboard.spaceKey.isPressed);
         }
     }
 }

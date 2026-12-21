@@ -50,7 +50,10 @@ namespace Astralware.Game.Prototype
             cameraPivot = pivot;
         }
 
-        /// <summary>Entrada del jugador para el siguiente paso de simulación.</summary>
+        /// <summary>
+        /// Entrada del jugador para el siguiente paso de simulación. <paramref name="jumpPressed"/> es
+        /// "salto pedido": mantener la tecla vuelve a saltar en cuanto toca el suelo (DECISIONS #010).
+        /// </summary>
         public void SetInput(Vector2 move, Vector2 lookDelta, bool run, bool crouch, bool jumpPressed)
         {
             _move = Vector2.ClampMagnitude(move, 1f);
