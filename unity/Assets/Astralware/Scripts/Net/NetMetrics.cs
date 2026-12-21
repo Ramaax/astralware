@@ -35,12 +35,25 @@ namespace Astralware.Game.Net
         /// <summary>Texto corto para el HUD.</summary>
         public string Summary { get; private set; } = string.Empty;
 
+        /// <summary>Segundos desde la conexión que se excluyen del resumen "en juego" (aparición y primera caída).</summary>
+        private const float WarmupSeconds = 3f;
+
+        private readonly List<double> _playCorrections = new List<double>();
+        private double _travelled;
+
         /// <summary>Registra una corrección del jugador local, en metros.</summary>
         public void RecordCorrection(double meters)
         {
             _corrections.Add(meters);
             _allCorrections.Add(meters);
+            if (_clientStart >= 0f && Time.unscaledTime - _clientStart > WarmupSeconds)
+            {
+                _playCorrections.Add(meters);
+            }
         }
+
+        /// <summary>Suma distancia recorrida por el jugador local (para comprobar que se movió).</summary>
+        public void RecordTravel(double meters) => _travelled += meters;
 
         private void Start()
         {
@@ -98,6 +111,10 @@ namespace Astralware.Game.Net
                     "[1b] RESUMEN cliente: {0} correcciones, media {1:F2} cm, p99 {2:F2} cm, máx {3:F2} cm; bajada media {4:F2} KB/s; RTT medio {5:F0} ms",
                     _allCorrections.Count, Mean(_allCorrections) * 100, Percentile(_allCorrections, 0.99) * 100,
                     Max(_allCorrections) * 100, _totalClientBytes / 1024.0 / seconds, Mean(_rtts)));
+                Debug.Log(string.Format(inv,
+                    "[1b] RESUMEN cliente tras la aparición ({0:F0} s): {1} correcciones, media {2:F3} cm, p99 {3:F3} cm, máx {4:F2} cm; distancia recorrida {5:F0} m",
+                    WarmupSeconds, _playCorrections.Count, Mean(_playCorrections) * 100, Percentile(_playCorrections, 0.99) * 100,
+                    Max(_playCorrections) * 100, _travelled));
             }
 
             if (_network != null && _network.ServerManager.Started)
@@ -116,9 +133,9 @@ namespace Astralware.Game.Net
             {
                 var rtt = _network.TimeManager.RoundTripTime;
                 _rtts.Add(rtt);
-                lines.Add(string.Format(inv, "cliente: RTT {0} ms, bajada {1:F2} KB/s, correcciones n={2} media {3:F2} cm p99 {4:F2} cm máx {5:F2} cm",
+                lines.Add(string.Format(inv, "cliente: RTT {0} ms, bajada {1:F2} KB/s, correcciones n={2} media {3:F2} cm p99 {4:F2} cm máx {5:F2} cm, recorrido {6:F0} m",
                     rtt, _clientBytes / 1024.0 / seconds, _corrections.Count, Mean(_corrections) * 100,
-                    Percentile(_corrections, 0.99) * 100, Max(_corrections) * 100));
+                    Percentile(_corrections, 0.99) * 100, Max(_corrections) * 100, _travelled));
             }
 
             if (_network != null && _network.ServerManager.Started)

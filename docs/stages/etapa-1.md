@@ -44,7 +44,7 @@ Nada de esta etapa es contenido final: escenas, tamaños y valores son de prueba
 - Código compartido en la biblioteca de reglas: `Vector3d`, `FloatingOrigin`, `RadialGravity`, `IcosphereBuilder` (con tests xUnit).
 
 ## 1b: servidor y 2 clientes con FishNet 4.7.5
-Estado: código listo, pendiente de verificar en el PC de rama.
+Estado: funciona en el PC de rama con servidor sin ventana y 2 clientes bot; falta que rama lo pruebe con dos ventanas.
 
 - **Arquitectura**: el movimiento está en la biblioteca de reglas (`Astralware.Core.Movement.PlanetaryMotor`, 14 tests xUnit),
   determinista y sin Rigidbody (DECISIONS #011). La prueba 1a usa el mismo motor.
@@ -62,4 +62,22 @@ Estado: código listo, pendiente de verificar en el PC de rama.
   `-loss F` (0.02 = 2 %), `-duration S` (cierra y escribe el resumen). Sin argumentos, botones en pantalla.
 - **Mediciones** (líneas `[1b]` en el log): correcciones de la predicción del jugador local (media, p99, máx), RTT,
   bajada por cliente, subida total y tiempo de tick del servidor.
+- **FishNet incluido en el repositorio** como paquete embebido (`unity/Packages/com.firstgeargames.fishnet`, copia del
+  tag 4.7.5 sin la carpeta Demos; licencia Apache-2.0 en su `LICENSE.txt`). Unity no necesita Git para bajarlo y la versión queda fija.
 - Los jugadores no chocan entre sí (el GDD no lo define para esta etapa); sí chocan con los marcadores.
+
+### Primera medición (21/12/2026, PC de rama, todo en la misma máquina)
+Servidor sin ventana + 2 clientes bot sin ventana, ~60 s con red simulada y ~30 s sin ella. Sin errores ni excepciones.
+
+| | Red simulada (50 ms por sentido, 2 % de pérdida) | Red local |
+|---|---|---|
+| RTT medio | 142 ms | 2 y 5 ms |
+| Corrección media del propio movimiento | 0,05 y 0,06 cm | 0,05 y 0,04 cm |
+| Corrección máxima | 50 y 25 cm (solo al aparecer) | 25 y 25 cm (solo al aparecer) |
+| Bajada por cliente | 5,3 y 4,9 KB/s | 5,5 y 5,4 KB/s |
+| Tick del servidor (2 jugadores) | media 0,10 ms, p99 0,12 ms, máx 44 ms | media 0,13 ms, p99 0,13 ms, máx 45 ms |
+
+Pendiente de esta medición: comprobar que los bots se movían (se añadió la distancia recorrida al resumen), separar
+las correcciones de la aparición (resumen "tras la aparición") y ver de dónde sale el tick máximo de ~44 ms (probablemente
+el primer tick o la aparición). El firewall de Windows tiene reglas que bloquean `astralware.exe` en redes públicas:
+no afecta a la prueba en una sola PC; para conectar otra computadora rama tendrá que permitirlo.

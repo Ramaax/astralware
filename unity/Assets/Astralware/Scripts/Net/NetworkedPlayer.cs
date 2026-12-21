@@ -281,7 +281,13 @@ namespace Astralware.Game.Net
             }
 
             var input = new MotorInput(rd.Move.x, rd.Move.y, rd.Look.ToDouble(), rd.Run, rd.Crouch, rd.Jump);
+            var before = _state.Position;
             _state = PlanetaryMotor.Step(_state, input, _settings, _world, TimeManager.TickDelta);
+            if (IsOwner && state.ContainsTicked())
+            {
+                // Solo pasos nuevos (no repeticiones de reconciliación).
+                _metrics?.RecordTravel(Vector3d.Distance(before, _state.Position));
+            }
             ApplyTransform();
         }
 
