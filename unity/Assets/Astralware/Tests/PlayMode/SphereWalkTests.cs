@@ -69,10 +69,8 @@ namespace Astralware.Game.Tests
                 yield return new WaitForFixedUpdate();
                 elapsed += Time.fixedDeltaTime;
 
-                if (world.Player.IsGrounded)
-                {
-                    maxAltitudeError = Mathf.Max(maxAltitudeError, Mathf.Abs(world.Planet.AltitudeAt(world.Player.transform.position)));
-                }
+                // Se mide siempre, no solo cuando detecta suelo, para no ocultar hundimientos.
+                maxAltitudeError = Mathf.Max(maxAltitudeError, Mathf.Abs(world.Planet.AltitudeAt(world.Player.transform.position)));
 
                 maxLocal = Mathf.Max(maxLocal, world.Player.transform.position.magnitude);
             }

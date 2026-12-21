@@ -85,7 +85,7 @@ namespace Astralware.Game.Prototype
             var up = planet.UpAt(_body.position);
             AlignToSurface(up);
             UpdateCrouch();
-            IsGrounded = CheckGround(up);
+            IsGrounded = CheckGround(up, out var groundOffset);
 
             var velocity = _body.linearVelocity;
             var vertical = Vector3.Dot(velocity, up);
@@ -100,15 +100,21 @@ namespace Astralware.Game.Prototype
 
                 if (_jumpRequested && !_crouch)
                 {
-                    vertical = jumpSpeed;
+                    vertical = jumpSpeed - planet.Gravity * Time.fixedDeltaTime;
                 }
-                else if (vertical < 0f)
+                else
                 {
+                    // Apoyado: se ajusta la altura al suelo medido en vez de depender de la
+                    // resolución de contactos, que dejaba al personaje hundido varios centímetros.
                     vertical = 0f;
+                    _body.position += up * groundOffset;
                 }
             }
+            else
+            {
+                vertical -= planet.Gravity * Time.fixedDeltaTime;
+            }
 
-            vertical -= planet.Gravity * Time.fixedDeltaTime;
             _body.linearVelocity = horizontal + up * vertical;
             _jumpRequested = false;
         }
@@ -147,24 +153,45 @@ namespace Astralware.Game.Prototype
             }
         }
 
-        private bool CheckGround(Vector3 up)
+        /// <summary>
+        /// Busca suelo bajo los pies. <paramref name="offset"/> es cuánto hay que mover al personaje
+        /// sobre la vertical para dejar los pies justo en la superficie (positivo si está hundido).
+        /// </summary>
+        private bool CheckGround(Vector3 up, out float offset)
         {
             // El lanzamiento arranca bien arriba, dentro de la propia cápsula: si al caer el personaje
             // se hunde unos centímetros en la malla, la esfera inicial no queda solapada con el suelo
             // (un SphereCast ignora lo que ya solapa al empezar). La propia cápsula se descarta.
+            offset = 0f;
             var radius = _capsule!.radius * 0.9f;
             var origin = _body!.position + up * (radius + GroundProbeLift);
             var count = Physics.SphereCastNonAlloc(origin, radius, -up, _groundHits,
                 GroundProbeLift + GroundTolerance, ~0, QueryTriggerInteraction.Ignore);
+            var nearest = float.MaxValue;
             for (var i = 0; i < count; i++)
             {
-                if (_groundHits[i].collider != _capsule)
+                var hit = _groundHits[i];
+                if (hit.collider == _capsule || hit.distance <= 0f)
                 {
-                    return true;
+                    continue;
                 }
+
+                nearest = Mathf.Min(nearest, hit.distance);
             }
 
-            return false;
+            if (nearest == float.MaxValue)
+            {
+                return false;
+            }
+
+            // Si el personaje sube (salto), no se lo pega al suelo.
+            if (Vector3.Dot(_body.linearVelocity, up) > 0.5f)
+            {
+                return false;
+            }
+
+            offset = GroundProbeLift - nearest;
+            return true;
         }
 
         private const float GroundProbeLift = 0.5f;
