@@ -1,0 +1,321 @@
+#nullable enable
+
+using Astralware.Core.Mathematics;
+using Astralware.Core.Movement;
+using Astralware.Game.Prototype;
+using FishNet.Object;
+using FishNet.Object.Prediction;
+using FishNet.Transporting;
+using FishNet.Utility.Template;
+using UnityEngine;
+
+namespace Astralware.Game.Net
+{
+    /// <summary>
+    /// Jugador en red de la prueba 1b (FishNet, predicción de cliente).
+    /// El cliente dueño envía solo su entrada; el servidor ejecuta <see cref="PlanetaryMotor"/> y devuelve el estado
+    /// autoritativo. El cliente predice con el mismo motor y, al recibir el estado, reconcilia y repite las entradas
+    /// pendientes. Nunca se acepta una posición enviada por el cliente.
+    /// </summary>
+    [RequireComponent(typeof(CapsuleCollider))]
+    public sealed class NetworkedPlayer : TickNetworkBehaviour
+    {
+        /// <summary>Entrada de un tick (cliente → servidor).</summary>
+        public struct ReplicateData : IReplicateData
+        {
+            /// <summary>Movimiento: x lateral, y frontal.</summary>
+            public Vector2 Move;
+            /// <summary>Dirección de la mirada, local al planeta.</summary>
+            public Vector3 Look;
+            /// <summary>Correr.</summary>
+            public bool Run;
+            /// <summary>Agacharse.</summary>
+            public bool Crouch;
+            /// <summary>Salto mantenido.</summary>
+            public bool Jump;
+
+            private uint _tick;
+
+            /// <inheritdoc />
+            public void Dispose() { }
+
+            /// <inheritdoc />
+            public uint GetTick() => _tick;
+
+            /// <inheritdoc />
+            public void SetTick(uint value) => _tick = value;
+        }
+
+        /// <summary>Estado autoritativo de un tick (servidor → clientes).</summary>
+        public struct ReconcileData : IReconcileData
+        {
+            /// <summary>Pies, local al planeta.</summary>
+            public Vector3 Position;
+            /// <summary>Dirección del cuerpo.</summary>
+            public Vector3 Forward;
+            /// <summary>Velocidad tangente.</summary>
+            public Vector3 HorizontalVelocity;
+            /// <summary>Velocidad vertical.</summary>
+            public float VerticalSpeed;
+            /// <summary>Apoyado.</summary>
+            public bool Grounded;
+            /// <summary>Agachado.</summary>
+            public bool Crouching;
+
+            private uint _tick;
+
+            /// <inheritdoc />
+            public void Dispose() { }
+
+            /// <inheritdoc />
+            public uint GetTick() => _tick;
+
+            /// <inheritdoc />
+            public void SetTick(uint value) => _tick = value;
+        }
+
+        [SerializeField] private Transform? visual;
+        [SerializeField] private float lookSensitivity = 0.1f;
+
+        private readonly MotorSettings _settings = new MotorSettings();
+        private PlanetBody? _planet;
+        private UnityMotorWorld? _world;
+        private MotorState _state;
+        private ReplicateData _lastTicked;
+
+        // Solo en el cliente dueño.
+        private Camera? _camera;
+        private Vector3d _look;
+        private float _pitch;
+        private Vector2 _move;
+        private bool _run;
+        private bool _crouch;
+        private bool _jump;
+        private IPlayerIntent? _intent;
+        private Vector3d _preReconcilePosition;
+        private NetMetrics? _metrics;
+
+        /// <summary>Estado simulado actual (local al planeta).</summary>
+        public MotorState State => _state;
+
+        /// <summary>Fuente de entrada del dueño: teclado por defecto, o un bot para las pruebas automáticas.</summary>
+        public void SetIntent(IPlayerIntent intent) => _intent = intent;
+
+        private void Awake()
+        {
+            SetTickCallbacks(TickCallback.Tick | TickCallback.PostTick);
+        }
+
+        /// <inheritdoc />
+        public override void OnStartNetwork()
+        {
+            _planet = FindFirstObjectByType<PlanetBody>();
+            if (_planet == null)
+            {
+                Debug.LogError("[1b] No hay planeta en la escena");
+                return;
+            }
+
+            _world = new UnityMotorWorld(_planet.transform, GetComponent<CapsuleCollider>(), _settings);
+            var local = (transform.position - _planet.transform.position).ToDouble();
+            _state = MotorState.At(local, transform.forward.ToDouble());
+            _look = _state.Forward;
+            ApplyTransform();
+        }
+
+        /// <inheritdoc />
+        public override void OnStartClient()
+        {
+            _metrics = FindFirstObjectByType<NetMetrics>();
+            if (!IsOwner)
+            {
+                return;
+            }
+
+            // Primera persona: el dueño no ve su propio cuerpo.
+            if (visual != null)
+            {
+                foreach (var r in visual.GetComponentsInChildren<Renderer>())
+                {
+                    r.enabled = false;
+                }
+            }
+
+            _intent ??= NetSession.CreateIntentForLocalPlayer(OwnerId);
+            if (!Application.isBatchMode)
+            {
+                var cameraGo = new GameObject("Cámara del jugador");
+                _camera = cameraGo.AddComponent<Camera>();
+                _camera.nearClipPlane = 0.05f;
+                _camera.farClipPlane = 20000f;
+                cameraGo.AddComponent<AudioListener>();
+                NetSession.OnLocalCameraCreated();
+            }
+
+            PredictionManager.OnPreReconcile += OnPreReconcile;
+            PredictionManager.OnPostReconcile += OnPostReconcile;
+        }
+
+        /// <inheritdoc />
+        public override void OnStopClient()
+        {
+            if (IsOwner)
+            {
+                PredictionManager.OnPreReconcile -= OnPreReconcile;
+                PredictionManager.OnPostReconcile -= OnPostReconcile;
+            }
+
+            if (_camera != null)
+            {
+                Destroy(_camera.gameObject);
+            }
+        }
+
+        private void Update()
+        {
+            if (!IsOwner || _intent == null)
+            {
+                return;
+            }
+
+            var frame = _intent.Read(Time.deltaTime);
+            _move = frame.Move;
+            _run = frame.Run;
+            _crouch = frame.Crouch;
+            _jump = frame.Jump;
+
+            // La mirada se aplica en cada fotograma, sin esperar al tick, para que la cámara responda al instante.
+            var up = _state.Up;
+            var yaw = Quaternion.AngleAxis(frame.LookDelta.x * lookSensitivity, up.ToUnity());
+            _look = (yaw * _look.ToUnity()).ToDouble();
+            _pitch = Mathf.Clamp(_pitch - frame.LookDelta.y * lookSensitivity, -85f, 85f);
+        }
+
+        private void LateUpdate()
+        {
+            if (_camera == null || _planet == null)
+            {
+                return;
+            }
+
+            // La cámara sigue al gráfico suavizado; la orientación es la mirada local.
+            var source = visual != null ? visual : transform;
+            var up = (source.position - _planet.transform.position).normalized;
+            var look = Vector3.ProjectOnPlane(_look.ToUnity(), up);
+            if (look.sqrMagnitude < 1e-8f)
+            {
+                look = _state.Forward.ToUnity();
+            }
+
+            _look = look.normalized.ToDouble();
+            var height = _state.Crouching ? _settings.CrouchHeight : _settings.StandingHeight;
+            _camera.transform.position = source.position + up * ((float)height - 0.15f);
+            _camera.transform.rotation = Quaternion.LookRotation(look, up) * Quaternion.Euler(_pitch, 0f, 0f);
+        }
+
+        /// <inheritdoc />
+        protected override void TimeManager_OnTick()
+        {
+            PerformReplicate(BuildInput());
+        }
+
+        /// <inheritdoc />
+        protected override void TimeManager_OnPostTick()
+        {
+            CreateReconcile();
+        }
+
+        private ReplicateData BuildInput()
+        {
+            if (!IsOwner)
+            {
+                return default;
+            }
+
+            return new ReplicateData
+            {
+                Move = _move,
+                Look = _look.ToUnity(),
+                Run = _run,
+                Crouch = _crouch,
+                Jump = _jump,
+            };
+        }
+
+        /// <inheritdoc />
+        public override void CreateReconcile()
+        {
+            var rd = new ReconcileData
+            {
+                Position = _state.Position.ToUnity(),
+                Forward = _state.Forward.ToUnity(),
+                HorizontalVelocity = _state.HorizontalVelocity.ToUnity(),
+                VerticalSpeed = (float)_state.VerticalSpeed,
+                Grounded = _state.Grounded,
+                Crouching = _state.Crouching,
+            };
+            PerformReconcile(rd);
+        }
+
+        [Replicate]
+        private void PerformReplicate(ReplicateData rd, ReplicateState state = ReplicateState.Invalid, Channel channel = Channel.Unreliable)
+        {
+            if (_world == null)
+            {
+                return;
+            }
+
+            // Otros jugadores vistos desde un cliente: si aún no llegó su entrada, se supone que repiten la última
+            // durante un tick como mucho (sin salto), como en la guía de FishNet.
+            if (!IsServerStarted && !IsOwner)
+            {
+                if (state.ContainsTicked())
+                {
+                    _lastTicked = rd;
+                }
+                else if (state.IsFuture() && rd.GetTick() - _lastTicked.GetTick() <= 1)
+                {
+                    rd = _lastTicked;
+                    rd.Jump = false;
+                }
+            }
+
+            var input = new MotorInput(rd.Move.x, rd.Move.y, rd.Look.ToDouble(), rd.Run, rd.Crouch, rd.Jump);
+            _state = PlanetaryMotor.Step(_state, input, _settings, _world, TimeManager.TickDelta);
+            ApplyTransform();
+        }
+
+        [Reconcile]
+        private void PerformReconcile(ReconcileData rd, Channel channel = Channel.Unreliable)
+        {
+            _state = new MotorState(rd.Position.ToDouble(), rd.Forward.ToDouble(), rd.HorizontalVelocity.ToDouble(),
+                rd.VerticalSpeed, rd.Grounded, rd.Crouching);
+            ApplyTransform();
+        }
+
+        private void OnPreReconcile(uint clientTick, uint serverTick) => _preReconcilePosition = _state.Position;
+
+        private void OnPostReconcile(uint clientTick, uint serverTick)
+        {
+            // Corrección = cuánto cambió la posición predicha del tick actual tras aplicar el estado del servidor.
+            _metrics?.RecordCorrection(Vector3d.Distance(_preReconcilePosition, _state.Position));
+        }
+
+        private void ApplyTransform()
+        {
+            if (_planet == null)
+            {
+                return;
+            }
+
+            transform.position = _planet.transform.position + _state.Position.ToUnity();
+            transform.rotation = Quaternion.LookRotation(_state.Forward.ToUnity(), _state.Up.ToUnity());
+            if (visual != null && visual.childCount > 0)
+            {
+                // Se escala el cuerpo (hijo del gráfico), no el gráfico, que lo mueve el suavizado de FishNet.
+                var scale = (float)((_state.Crouching ? _settings.CrouchHeight : _settings.StandingHeight) / _settings.StandingHeight);
+                visual.GetChild(0).localScale = new Vector3(1f, scale, 1f);
+            }
+        }
+    }
+}

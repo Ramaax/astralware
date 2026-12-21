@@ -70,20 +70,11 @@ namespace Astralware.Game.Prototype
             var originGo = new GameObject("FloatingOrigin");
             var origin = originGo.AddComponent<FloatingOriginManager>();
 
-            var planetGo = new GameObject("Planeta de prueba");
-            planetGo.AddComponent<MeshFilter>();
-            planetGo.AddComponent<MeshRenderer>().sharedMaterial = DefaultMaterial();
-            planetGo.AddComponent<MeshCollider>();
-            var planet = planetGo.AddComponent<PlanetBody>();
-            planet.Configure(settings.PlanetRadius, settings.Gravity, settings.PlanetSubdivisions);
+            var planet = CreatePlanet(settings);
+            var planetGo = planet.gameObject;
 
             var playerGo = new GameObject("Jugador");
-            var body = playerGo.AddComponent<Rigidbody>();
-            body.mass = 80f;
-            var capsule = playerGo.AddComponent<CapsuleCollider>();
-            capsule.radius = 0.35f;
-            capsule.height = 1.8f;
-            capsule.center = new Vector3(0f, 0.9f, 0f);
+            playerGo.AddComponent<CapsuleCollider>();
             var pivot = new GameObject("Cámara").transform;
             pivot.SetParent(playerGo.transform, false);
             pivot.localPosition = new Vector3(0f, 1.65f, 0f);
@@ -119,7 +110,20 @@ namespace Astralware.Game.Prototype
             return new SphereTestScene(origin, planet, character);
         }
 
-        private static Material DefaultMaterial()
+        /// <summary>Crea el planeta de prueba (icosfera con colisionador) en el origen de la escena.</summary>
+        public static PlanetBody CreatePlanet(SphereTestSettings settings)
+        {
+            var planetGo = new GameObject("Planeta de prueba");
+            planetGo.AddComponent<MeshFilter>();
+            planetGo.AddComponent<MeshRenderer>().sharedMaterial = DefaultMaterial();
+            planetGo.AddComponent<MeshCollider>();
+            var planet = planetGo.AddComponent<PlanetBody>();
+            planet.Configure(settings.PlanetRadius, settings.Gravity, settings.PlanetSubdivisions);
+            return planet;
+        }
+
+        /// <summary>Material por defecto del pipeline activo.</summary>
+        public static Material DefaultMaterial()
         {
             // Material por defecto del pipeline activo, tomado de una primitiva temporal.
             var temp = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -128,7 +132,8 @@ namespace Astralware.Game.Prototype
             return material;
         }
 
-        private static void CreateMarkers(Transform planet, SphereTestSettings settings)
+        /// <summary>Crea marcadores de referencia (cubos) repartidos por la superficie del planeta.</summary>
+        public static void CreateMarkers(Transform planet, SphereTestSettings settings)
         {
             var random = new System.Random(settings.Seed);
             var parent = new GameObject("Marcadores").transform;

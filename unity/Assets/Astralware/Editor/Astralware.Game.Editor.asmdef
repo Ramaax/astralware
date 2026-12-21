@@ -3,7 +3,9 @@
   "rootNamespace": "Astralware.Game.Editor",
   "references": [
     "Astralware.Game",
-    "Astralware.Core"
+    "Astralware.Game.Net",
+    "Astralware.Core",
+    "FishNet.Runtime"
   ],
   "includePlatforms": [
     "Editor"

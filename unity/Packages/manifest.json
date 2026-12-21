@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "com.astralware.core": "file:../../src/Astralware.Core",
+    "com.firstgeargames.fishnet": "https://github.com/FirstGearGames/FishNet.git?path=Assets/FishNet#4.7.5",
     "com.unity.collab-proxy": "2.15.0",
     "com.unity.ide.rider": "3.1.2",
     "com.unity.ide.visualstudio": "2.0.29",

@@ -42,3 +42,24 @@ Nada de esta etapa es contenido final: escenas, tamaños y valores son de prueba
 - Tests automáticos (PlayMode): aterrizar y quedarse en el suelo; caminar ~1,5 km a 10.000 km del origen con recentrado,
   sin despegarse ni hundirse más de 10 cm; saltar y volver al suelo.
 - Código compartido en la biblioteca de reglas: `Vector3d`, `FloatingOrigin`, `RadialGravity`, `IcosphereBuilder` (con tests xUnit).
+
+## 1b: servidor y 2 clientes con FishNet 4.7.5
+Estado: código listo, pendiente de verificar en el PC de rama.
+
+- **Arquitectura**: el movimiento está en la biblioteca de reglas (`Astralware.Core.Movement.PlanetaryMotor`, 14 tests xUnit),
+  determinista y sin Rigidbody (DECISIONS #011). La prueba 1a usa el mismo motor.
+- **Red**: `NetworkedPlayer` (FishNet, predicción v2). El cliente envía solo su entrada (movimiento, mirada, correr, agacharse,
+  salto); el servidor ejecuta el motor y devuelve el estado. El cliente predice con el mismo motor y reconcilia.
+  Las entradas se sanean en el servidor (`MotorInput.Sanitized`): no se puede ir más rápido mandando valores grandes
+  ni romper la simulación con valores no finitos. El servidor nunca acepta una posición del cliente.
+- **Escena**: `Assets/Astralware/Scenes/Prueba1b_Red.unity`, menú *Astralware → Prueba técnica → Crear escena 1b*.
+  Planeta en el origen de la escena (el servidor simula cada planeta en coordenadas locales).
+- **Build**: menú *Crear escena 1b y build de Windows* (o `-executeMethod Astralware.Game.Editor.NetTestBuilder.BuildAll`),
+  sale en `unity/Builds/Prueba1b/Astralware.exe`. Es una build de desarrollo: la simulación de latencia de FishNet solo
+  funciona en ellas. Servidor sin ventana: `Astralware.exe -batchmode -nographics -server` (no hace falta el módulo
+  Dedicated Server para la prueba local).
+- **Argumentos**: `-server`, `-client`, `-address IP`, `-port N` (7770), `-bot`, `-seed N`, `-lat MS` (por sentido),
+  `-loss F` (0.02 = 2 %), `-duration S` (cierra y escribe el resumen). Sin argumentos, botones en pantalla.
+- **Mediciones** (líneas `[1b]` en el log): correcciones de la predicción del jugador local (media, p99, máx), RTT,
+  bajada por cliente, subida total y tiempo de tick del servidor.
+- Los jugadores no chocan entre sí (el GDD no lo define para esta etapa); sí chocan con los marcadores.
