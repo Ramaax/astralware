@@ -10,6 +10,7 @@ Cada decisión: fecha, quién decide, contexto, alternativas descartadas. Nada q
 | 004 | 2026-12-21 | Planeta de prueba de familia rocosa; nombres de materiales del §5 [P] como marcadores | rama | Los nombres siguen siendo provisionales. |
 | 005 | 2026-12-21 | La lógica del inventario en cuadrícula se adelanta a la etapa 6 (fase 1); interfaz completa en fase 2 | rama | La minería de la fase 1 necesita almacenamiento. |
 | 006 | 2026-12-21 | Desarrollo en solitario; máquina de desarrollo Windows 11 con RTX 3060 Ti | rama | Referencia para pruebas con clientes reales. No define requisitos mínimos de PC. |
+| 007 | 2026-12-21 | Titanio y onboarding: el jugador nuevo no tiene titanio en su sistema recién nacido y debe viajar a sistemas más antiguos para conseguirlo. Es intencional. | rama | Cierra OPEN_QUESTIONS #1. El salto requiere carbono refinado (T1), disponible desde el inicio. |
 
 ## Pendientes técnicos
 
