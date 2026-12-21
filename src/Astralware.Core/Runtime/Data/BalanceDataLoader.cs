@@ -1,0 +1,136 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Serialization;
+
+namespace Astralware.Core.Data
+{
+    /// <summary>
+    /// Carga y valida los archivos JSON de data/balance/.
+    /// Solo valida estructura y estados de diseño; los valores confirmados se protegen con tests.
+    /// </summary>
+    public static class BalanceDataLoader
+    {
+        private static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
+        {
+            ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy() },
+            Converters = { new StringEnumConverter(new CamelCaseNamingStrategy()) },
+            MissingMemberHandling = MissingMemberHandling.Error,
+        };
+
+        /// <summary>Carga todos los archivos de un directorio de balance.</summary>
+        public static BalanceData LoadFromDirectory(string directory)
+        {
+            if (!Directory.Exists(directory))
+            {
+                throw new BalanceDataException($"No existe el directorio de datos '{directory}'.");
+            }
+
+            string Read(string file)
+            {
+                var path = Path.Combine(directory, file);
+                if (!File.Exists(path))
+                {
+                    throw new BalanceDataException($"Falta el archivo de datos '{file}'.");
+                }
+
+                return File.ReadAllText(path);
+            }
+
+            return Load(
+                Read("universe.json"),
+                Read("resources.json"),
+                Read("suits.json"),
+                Read("storage.json"));
+        }
+
+        /// <summary>Carga a partir del contenido JSON de cada archivo.</summary>
+        public static BalanceData Load(string universeJson, string resourcesJson, string suitsJson, string storageJson)
+        {
+            var universe = Parse<UniverseData>(universeJson, "universe.json");
+            var resources = Parse<ResourcesData>(resourcesJson, "resources.json");
+            var suits = Parse<SuitsData>(suitsJson, "suits.json");
+            var storage = Parse<StorageData>(storageJson, "storage.json");
+
+            ValidateStatusKeys(universe, "universe.json", new[]
+            {
+                "starLifetimeHours", "deathWarningHours", "systemBirthIntervalHours", "maxSystemsPerGalaxy",
+                "planetsPerSystem", "baseSlotsPerSystem", "maxPlayersPerSystem", "dayNightCycleMinutes",
+            });
+            ValidatePendingIsNull(universe, "universe.json", "dayNightCycleMinutes", universe.DayNightCycleMinutes);
+            ValidateStatusKeys(resources, "resources.json", new[]
+            {
+                "stackSize", "appearsAtRemainingHours", "manualExtraction",
+            });
+            ValidateStatusKeys(suits, "suits.json", new[]
+            {
+                "plateHp", "hp", "plates", "inventoryColumns", "inventoryRows",
+            });
+            ValidateStatusKeys(storage, "storage.json", new[]
+            {
+                "baseBoxColumns", "baseBoxRows", "quickbarSlots", "droppedItemLifetimeMinutes",
+            });
+
+            ValidateTiers(resources.Tiers.Select(t => t.Tier), 4, "resources.json");
+            ValidateTiers(suits.Tiers.Select(t => t.Tier), 10, "suits.json");
+
+            return new BalanceData(universe, resources, suits, storage);
+        }
+
+        private static T Parse<T>(string json, string file) where T : class
+        {
+            try
+            {
+                return JsonConvert.DeserializeObject<T>(json, Settings)
+                    ?? throw new BalanceDataException($"'{file}' está vacío.");
+            }
+            catch (JsonException ex)
+            {
+                throw new BalanceDataException($"'{file}' no es válido: {ex.Message}", ex);
+            }
+        }
+
+        private static void ValidateStatusKeys(DataFile data, string file, IReadOnlyCollection<string> fields)
+        {
+            var missing = fields.Where(f => !data.Status.ContainsKey(f)).ToList();
+            if (missing.Count > 0)
+            {
+                throw new BalanceDataException($"'{file}' no declara el estado de: {string.Join(", ", missing)}.");
+            }
+
+            var unknown = data.Status.Keys.Where(k => !fields.Contains(k)).ToList();
+            if (unknown.Count > 0)
+            {
+                throw new BalanceDataException($"'{file}' declara estado de campos desconocidos: {string.Join(", ", unknown)}.");
+            }
+        }
+
+        private static void ValidatePendingIsNull(DataFile data, string file, string field, object? value)
+        {
+            var status = data.StatusOf(field);
+            if (status == DesignStatus.Pending && value != null)
+            {
+                throw new BalanceDataException(
+                    $"'{file}': '{field}' está pendiente [P]; al decidirlo, cambia también su estado.");
+            }
+
+            if (status != DesignStatus.Pending && value == null)
+            {
+                throw new BalanceDataException($"'{file}': '{field}' no está pendiente y no tiene valor.");
+            }
+        }
+
+        private static void ValidateTiers(IEnumerable<int> tiers, int expected, string file)
+        {
+            var list = tiers.ToList();
+            if (!list.SequenceEqual(Enumerable.Range(1, expected)))
+            {
+                throw new BalanceDataException(
+                    $"'{file}' debe definir los tiers 1 a {expected} en orden; tiene: {string.Join(", ", list)}.");
+            }
+        }
+    }
+}

@@ -10,7 +10,11 @@ Videojuego multijugador de supervivencia espacial PvP para PC (Steam). Nombre de
 
 ## Estado
 
-Etapa 0 (fundaciones) sin empezar. Todavía no hay código.
+Etapa 0 (fundaciones) en curso. Ver [docs/stages/etapa-0.md](docs/stages/etapa-0.md).
+
+```
+dotnet test Astralware.slnx
+```
 
 ## Stack
 

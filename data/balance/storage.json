@@ -1,0 +1,14 @@
+{
+  "source": "GDD §8",
+  "status": {
+    "baseBoxColumns": "balance",
+    "baseBoxRows": "balance",
+    "quickbarSlots": "balance",
+    "droppedItemLifetimeMinutes": "confirmed"
+  },
+  "notes": [],
+  "baseBoxColumns": 6,
+  "baseBoxRows": 5,
+  "quickbarSlots": 8,
+  "droppedItemLifetimeMinutes": 20
+}

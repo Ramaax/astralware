@@ -1,0 +1,25 @@
+{
+  "source": "GDD §3, §4, §20",
+  "status": {
+    "starLifetimeHours": "confirmed",
+    "deathWarningHours": "confirmed",
+    "systemBirthIntervalHours": "balance",
+    "maxSystemsPerGalaxy": "confirmed",
+    "planetsPerSystem": "confirmed",
+    "baseSlotsPerSystem": "confirmed",
+    "maxPlayersPerSystem": "balance",
+    "dayNightCycleMinutes": "pending"
+  },
+  "notes": [
+    "maxPlayersPerSystem es objetivo de diseño y requiere pruebas técnicas (§20).",
+    "dayNightCycleMinutes: duración pendiente en el GDD (§4)."
+  ],
+  "starLifetimeHours": 336,
+  "deathWarningHours": [24, 1],
+  "systemBirthIntervalHours": 6,
+  "maxSystemsPerGalaxy": 50,
+  "planetsPerSystem": 15,
+  "baseSlotsPerSystem": 10,
+  "maxPlayersPerSystem": 100,
+  "dayNightCycleMinutes": null
+}
