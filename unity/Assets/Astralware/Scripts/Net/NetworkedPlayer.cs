@@ -109,7 +109,7 @@ namespace Astralware.Game.Net
         /// <inheritdoc />
         public override void OnStartNetwork()
         {
-            _planet = FindFirstObjectByType<PlanetBody>();
+            _planet = FindAnyObjectByType<PlanetBody>();
             if (_planet == null)
             {
                 Debug.LogError("[1b] No hay planeta en la escena");
@@ -126,7 +126,7 @@ namespace Astralware.Game.Net
         /// <inheritdoc />
         public override void OnStartClient()
         {
-            _metrics = FindFirstObjectByType<NetMetrics>();
+            _metrics = FindAnyObjectByType<NetMetrics>();
             if (!IsOwner)
             {
                 return;

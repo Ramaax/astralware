@@ -5,7 +5,8 @@
     "Astralware.Game",
     "Astralware.Core",
     "FishNet.Runtime",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "GameKit.Dependencies"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

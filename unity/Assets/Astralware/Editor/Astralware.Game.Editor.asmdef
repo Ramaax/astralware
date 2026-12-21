@@ -5,7 +5,8 @@
     "Astralware.Game",
     "Astralware.Game.Net",
     "Astralware.Core",
-    "FishNet.Runtime"
+    "FishNet.Runtime",
+    "GameKit.Dependencies"
   ],
   "includePlatforms": [
     "Editor"
