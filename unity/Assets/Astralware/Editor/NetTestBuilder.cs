@@ -75,11 +75,18 @@ namespace Astralware.Game.Editor
             Debug.Log($"[1b] Escena creada: {ScenePath}");
         }
 
-        /// <summary>Escena, prefab y build de Windows de desarrollo (necesaria para simular latencia).</summary>
-        [MenuItem("Astralware/Prueba técnica/Crear escena 1b y build de Windows")]
+        /// <summary>
+        /// Build de Windows de desarrollo (necesaria para simular latencia). Crea la escena solo si no existe:
+        /// regenerarla en cada build cambia sus identificadores internos y ensucia el historial de git.
+        /// </summary>
+        [MenuItem("Astralware/Prueba técnica/Build de Windows 1b")]
         public static void BuildAll()
         {
-            BuildScene();
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
+            {
+                BuildScene();
+            }
+
             Directory.CreateDirectory(BuildFolder);
             var options = new BuildPlayerOptions
             {
@@ -143,12 +150,12 @@ namespace Astralware.Game.Editor
             var spawns = new Transform[4];
             for (var i = 0; i < spawns.Length; i++)
             {
-                // Cerca del polo +Y, separados unos metros, a medio metro del suelo.
+                // Cerca del polo +Y, separados unos metros, casi a ras del suelo para no caer al aparecer.
                 var angle = i * Mathf.PI * 0.5f;
                 var direction = new Vector3(Mathf.Cos(angle) * 0.008f, 1f, Mathf.Sin(angle) * 0.008f).normalized;
                 var spawn = new GameObject($"Aparición {i + 1}").transform;
                 spawn.SetParent(parent, false);
-                spawn.position = direction * (radius + 0.5f);
+                spawn.position = direction * (radius + 0.05f);
                 spawn.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.forward, direction), direction);
                 spawns[i] = spawn;
             }
