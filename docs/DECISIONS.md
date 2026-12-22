@@ -18,6 +18,6 @@ Cada decisión: fecha, quién decide, contexto, alternativas descartadas. Nada q
 | 012 | 2026-12-22 | Librería de red: **FishNet 4.7.5** (gratuita, embebida en el repositorio). Unity Netcode 7.3 (GhostObjects) queda documentada como alternativa. FishNet Pro (lag compensation, Network LOD) se decide antes del combate (fase 5). | Claude, por delegación de rama (\"elegí vos\") | Pruebas 1b y 1c en el PC de rama con red simulada: ambas corrigen < 1 cm; FishNet gastó menos (servidor 4,2 % frente a 5,8 % de un núcleo, cliente 5 % frente a 11 %, memoria ~215 MB frente a ~300 MB). Unity Netcode aún no tiene área de interés propia para GameObjects. La prueba de carga 1d se hace solo con FishNet y puede reabrir esta decisión si no cumple los umbrales. |
 
 ## Pendientes técnicos
-- Correcciones raras de ~25 cm del propio jugador cuando una entrada llega tarde o se pierde (etapa 1d-bis). Revisar con red real antes del combate (fase 5).
 
+- Correcciones raras de ~25 cm del propio jugador cuando una entrada llega tarde o se pierde (etapa 1d-bis). Revisar con red real antes del combate (fase 5).
 - Hosting, orquestación, presupuesto, anti-cheat (GDD §25).
