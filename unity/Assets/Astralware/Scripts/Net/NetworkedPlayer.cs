@@ -87,6 +87,9 @@ namespace Astralware.Game.Net
 
         private const int MaxSnapshots = 16;
 
+        /// <summary>Máximo de ticks seguidos en que el servidor repite la última entrada si no llega una nueva.</summary>
+        private const int MaxRepeatedInputs = 3;
+
         private struct Snapshot
         {
             public uint Tick;
@@ -103,6 +106,10 @@ namespace Astralware.Game.Net
         private UnityMotorWorld? _world;
         private MotorState _state;
         private readonly List<Snapshot> _snapshots = new List<Snapshot>(MaxSnapshots);
+
+        // Solo en el servidor, para jugadores con dueño: última entrada recibida y ticks seguidos sin entrada.
+        private ReplicateData _lastCreated;
+        private int _missingInARow;
 
         // Solo en el cliente dueño.
         private Camera? _camera;
@@ -207,6 +214,13 @@ namespace Astralware.Game.Net
 
         private void Update()
         {
+            if (IsRemoteView)
+            {
+                // En cada fotograma: FishNet no suaviza objetos ajenos sin reenvío de estados.
+                UpdateRemoteView();
+                return;
+            }
+
             if (!IsController || _intent == null)
             {
                 return;
@@ -252,7 +266,6 @@ namespace Astralware.Game.Net
         {
             if (IsRemoteView)
             {
-                UpdateRemoteView();
                 return;
             }
 
@@ -326,7 +339,7 @@ namespace Astralware.Game.Net
                 return;
             }
 
-            var renderTick = (long)TimeManager.Tick - InterpolationDelayTicks;
+            var renderTick = TimeManager.Tick + TimeManager.GetTickPercentAsDouble() - InterpolationDelayTicks;
             Snapshot result;
             if (renderTick <= _snapshots[0].Tick)
             {
@@ -348,11 +361,11 @@ namespace Astralware.Game.Net
 
                 var a = _snapshots[i - 1];
                 var b = _snapshots[i];
-                var t = (double)(renderTick - a.Tick) / (b.Tick - a.Tick);
+                var t = (renderTick - a.Tick) / (b.Tick - a.Tick);
                 var forward = Vector3.Slerp(a.Forward.ToUnity(), b.Forward.ToUnity(), (float)t).ToDouble();
                 result = new Snapshot
                 {
-                    Tick = (uint)renderTick,
+                    Tick = a.Tick,
                     Position = a.Position + (b.Position - a.Position) * t,
                     Forward = forward,
                     Crouching = t < 0.5 ? a.Crouching : b.Crouching,
@@ -424,6 +437,29 @@ namespace Astralware.Game.Net
             if (IsRemoteView)
             {
                 return;
+            }
+
+            if (IsServerStarted && Owner.IsValid && !IsOwner && state.ContainsTicked())
+            {
+                if (state.ContainsCreated())
+                {
+                    _lastCreated = rd;
+                    _missingInARow = 0;
+                }
+                else
+                {
+                    // No llegó la entrada de este tick: FishNet llama con datos vacíos (el jugador se quedaría quieto).
+                    _missingInARow++;
+                    _metrics?.RecordMissingInput();
+                    if (NetSession.RepeatMissingInput && _missingInARow <= MaxRepeatedInputs)
+                    {
+                        // Prueba 1d-bis (-repeatinput): repetir la última entrada, sin salto, unos pocos ticks.
+                        var tick = rd.GetTick();
+                        rd = _lastCreated;
+                        rd.Jump = false;
+                        rd.SetTick(tick);
+                    }
+                }
             }
 
             var input = new MotorInput(rd.Move.x, rd.Move.y, rd.Look.ToDouble(), rd.Run, rd.Crouch, rd.Jump);

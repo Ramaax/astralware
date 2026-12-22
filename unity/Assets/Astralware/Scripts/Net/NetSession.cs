@@ -17,6 +17,7 @@ namespace Astralware.Game.Net
     /// <item><c>-duration S</c>: cierra tras S segundos y escribe el resumen de mediciones.</item>
     /// <item><c>-serverbots N</c>: el servidor crea N jugadores simulados (prueba de carga 1d).</item>
     /// <item><c>-spread</c>: los jugadores simulados aparecen repartidos por todo el planeta (si no, cerca del polo, a la vista).</item>
+    /// <item><c>-repeatinput</c>: si falta la entrada de un tick, el servidor repite la última (sin salto) hasta 3 ticks.</item>
     /// <item><c>-aoi M</c>: área de interés en metros (cada cliente solo recibe lo que está a menos de M); 0 = sin límite.</item>
     /// </list>
     /// Sin argumentos muestra botones para elegir.
@@ -47,6 +48,9 @@ namespace Astralware.Game.Net
 
             return new KeyboardIntent();
         }
+
+        /// <summary>Prueba 1d-bis: el servidor repite la última entrada cuando falta la de un tick.</summary>
+        public static bool RepeatMissingInput => HasArg("-repeatinput");
 
         /// <summary>Al crearse la cámara del jugador se apaga la cámara general de la escena.</summary>
         public static void OnLocalCameraCreated()

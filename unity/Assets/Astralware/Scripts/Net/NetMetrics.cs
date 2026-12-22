@@ -40,6 +40,8 @@ namespace Astralware.Game.Net
 
         private readonly List<double> _playCorrections = new List<double>();
         private double _travelled;
+        private int _missingInputs;
+        private int _totalMissingInputs;
 
         /// <summary>Registra una corrección del jugador local, en metros.</summary>
         public void RecordCorrection(double meters)
@@ -50,6 +52,13 @@ namespace Astralware.Game.Net
             {
                 _playCorrections.Add(meters);
             }
+        }
+
+        /// <summary>Registra un tick en que el servidor no tenía la entrada de un jugador con dueño.</summary>
+        public void RecordMissingInput()
+        {
+            _missingInputs++;
+            _totalMissingInputs++;
         }
 
         /// <summary>Suma distancia recorrida por el jugador local (para comprobar que se movió).</summary>
@@ -119,8 +128,8 @@ namespace Astralware.Game.Net
 
             if (_network != null && _network.ServerManager.Started)
             {
-                Debug.Log(string.Format(inv, "[1b] RESUMEN servidor: {0} ticks, tick medio {1:F3} ms, p99 {2:F3} ms, máx {3:F3} ms, clientes {4}",
-                    _allTickMs.Count, Mean(_allTickMs), Percentile(_allTickMs, 0.99), Max(_allTickMs), _network.ServerManager.Clients.Count));
+                Debug.Log(string.Format(inv, "[1b] RESUMEN servidor: {0} ticks, tick medio {1:F3} ms, p99 {2:F3} ms, máx {3:F3} ms, clientes {4}, entradas faltantes {5}",
+                    _allTickMs.Count, Mean(_allTickMs), Percentile(_allTickMs, 0.99), Max(_allTickMs), _network.ServerManager.Clients.Count, _totalMissingInputs));
             }
         }
 
@@ -140,8 +149,8 @@ namespace Astralware.Game.Net
 
             if (_network != null && _network.ServerManager.Started)
             {
-                lines.Add(string.Format(inv, "servidor: {0} clientes, recibido de todos {1:F2} KB/s, tick medio {2:F3} ms p99 {3:F3} ms",
-                    _network.ServerManager.Clients.Count, _serverBytes / 1024.0 / seconds, Mean(_tickMs), Percentile(_tickMs, 0.99)));
+                lines.Add(string.Format(inv, "servidor: {0} clientes, recibido de todos {1:F2} KB/s, tick medio {2:F3} ms p99 {3:F3} ms, entradas faltantes {4}",
+                    _network.ServerManager.Clients.Count, _serverBytes / 1024.0 / seconds, Mean(_tickMs), Percentile(_tickMs, 0.99), _missingInputs));
             }
 
             Summary = string.Join("\n", lines);
@@ -152,6 +161,7 @@ namespace Astralware.Game.Net
 
             _corrections.Clear();
             _tickMs.Clear();
+            _missingInputs = 0;
             _clientBytes = 0;
             _serverBytes = 0;
             _windowStart = Time.unscaledTime;
