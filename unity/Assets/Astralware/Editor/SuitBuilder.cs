@@ -145,8 +145,7 @@ namespace Astralware.Game.Editor
                 ? clip
                 : throw new InvalidOperationException($"Falta la animación {name} en {ModelPath}. Hay: {string.Join(", ", clips.Keys)}");
 
-            AssetDatabase.DeleteAsset(ControllerPath);
-            var controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            var controller = LoadEmptyController();
             foreach (var name in new[] { SuitAnimator.VelocityXName, SuitAnimator.VelocityZName, SuitAnimator.SpeedName, SuitAnimator.VerticalSpeedName })
             {
                 controller.AddParameter(name, AnimatorControllerParameterType.Float);
@@ -199,6 +198,32 @@ namespace Astralware.Game.Editor
             var landed = Connect(land, move, 0.10f);
             landed.hasExitTime = true;
             landed.exitTime = 0.8f;
+            return controller;
+        }
+
+        /// <summary>
+        /// Vacía el controlador existente en lugar de borrarlo: si se borra, Unity anula la referencia en el prefab del
+        /// jugador y la guarda como cambio propio (m_Controller vacío), y el traje deja de animarse.
+        /// </summary>
+        private static AnimatorController LoadEmptyController()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (controller == null)
+            {
+                return AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            }
+
+            controller.layers = Array.Empty<AnimatorControllerLayer>();
+            controller.parameters = Array.Empty<AnimatorControllerParameter>();
+            foreach (var part in AssetDatabase.LoadAllAssetsAtPath(ControllerPath))
+            {
+                if (part != null && part != controller)
+                {
+                    UnityEngine.Object.DestroyImmediate(part, true);
+                }
+            }
+
+            controller.AddLayer("Base Layer");
             return controller;
         }
 

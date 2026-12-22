@@ -55,6 +55,15 @@ namespace Astralware.Game.Tests
             throw new AssertionException($"Falta el hueso {name}");
         }
 
+        [Test]
+        public void El_jugador_en_red_lleva_el_traje_con_sus_animaciones()
+        {
+            var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Astralware/Prefabs/JugadorRed.prefab");
+            var controller = player.GetComponentInChildren<SuitAnimator>(true).Animator!.runtimeAnimatorController;
+            Assert.That(controller, Is.Not.Null, "El prefab del jugador perdió el Animator Controller del traje");
+            Assert.That(controller.animationClips, Is.Not.Empty);
+        }
+
         [UnityTest]
         public IEnumerator Mira_hacia_adelante_y_tiene_la_izquierda_a_la_izquierda()
         {

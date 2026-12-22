@@ -29,7 +29,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2857412306887406022}
+  - {fileID: 890122480009418813}
   m_Father: {fileID: 3754166273647898300}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6656951298442684100
@@ -164,9 +164,9 @@ MonoBehaviour:
   _networkObjectCache: {fileID: 0}
   _tickCallbacks: 6
   visual: {fileID: 1955281184899888219}
-  suit: {fileID: 7001990802404978395}
+  suit: {fileID: 5391329364307724064}
   lookSensitivity: 0.1
---- !u!1001 &7029767271563585238
+--- !u!1001 &5364641347756199725
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -223,15 +223,15 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c10cbc498079d5a4287681b33ed6d887, type: 3}
---- !u!4 &2857412306887406022 stripped
+--- !u!4 &890122480009418813 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5055661443759511312, guid: c10cbc498079d5a4287681b33ed6d887, type: 3}
-  m_PrefabInstance: {fileID: 7029767271563585238}
+  m_PrefabInstance: {fileID: 5364641347756199725}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7001990802404978395 stripped
+--- !u!114 &5391329364307724064 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 45829431130867725, guid: c10cbc498079d5a4287681b33ed6d887, type: 3}
-  m_PrefabInstance: {fileID: 7029767271563585238}
+  m_PrefabInstance: {fileID: 5364641347756199725}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1

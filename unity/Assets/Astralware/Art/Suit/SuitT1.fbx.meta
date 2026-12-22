@@ -94,7 +94,7 @@ ModelImporter:
       takeName: WalkForward
       internalID: -6337207191384161919
       firstFrame: 0
-      lastFrame: 30
+      lastFrame: 37
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -152,7 +152,7 @@ ModelImporter:
       takeName: WalkLeft
       internalID: -1684538353075855503
       firstFrame: 0
-      lastFrame: 30
+      lastFrame: 37
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -181,7 +181,7 @@ ModelImporter:
       takeName: WalkRight
       internalID: -591692918647068772
       firstFrame: 0
-      lastFrame: 30
+      lastFrame: 37
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -210,7 +210,7 @@ ModelImporter:
       takeName: RunForward
       internalID: 3898671758408027237
       firstFrame: 0
-      lastFrame: 27
+      lastFrame: 32
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -268,7 +268,7 @@ ModelImporter:
       takeName: RunLeft
       internalID: 6148109966606671466
       firstFrame: 0
-      lastFrame: 27
+      lastFrame: 32
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -297,7 +297,7 @@ ModelImporter:
       takeName: RunRight
       internalID: -5286009312453217497
       firstFrame: 0
-      lastFrame: 27
+      lastFrame: 32
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
