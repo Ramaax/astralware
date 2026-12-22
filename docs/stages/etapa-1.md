@@ -196,3 +196,24 @@ Cambio (solo técnico, sin cambiar mecánicas):
 
 Estimación antes de medir: ~25 bytes por instantánea con cabeceras → ~0,25 KB/s por jugador visible + ~1,5 KB/s del
 estado propio. Pendiente de medir repitiendo A y B. Las correcciones de 15–30 cm siguen sin causa identificada.
+
+#### Resultados 1d-bis (primera versión, 20 clientes reales + 80 del servidor en ambos escenarios)
+
+| | A: todos a la vista | B: repartidos, 200 m | Umbral |
+|---|---|---|---|
+| Tick medio / p99 / máx | 1,06 / 1,62 / 18,8 ms | 1,12 / 1,81 / 21,5 ms | ≤ 10 / ≤ 25 ms ✅ |
+| CPU / memoria del servidor | 11 % / 226 MB | 13 % / 223 MB | |
+| Bajada por cliente | **17,7 KB/s** (antes 350) | **4,2 KB/s** (antes 56) | ≤ 25 / ≤ 8 KB/s ✅ |
+| Corrección propia: media del p99 / máx | 0,003 / 15 cm | 0,003 / 29 cm | < 10 cm ⚠️ |
+| CPU por cliente | 8 % (antes 37 %) | 6 % | |
+
+Problemas encontrados:
+- **Los demás jugadores se movían a saltos** (una vez por tick): FishNet no suaviza objetos ajenos cuando el reenvío
+  de estados está apagado (`TransformTickSmoother.CanSmooth`). Arreglo: la interpolación se hace en cada fotograma.
+- **Correcciones de 10–30 cm** (4 en 20 clientes en ~2 min). Los valores coinciden con lo que se avanza en un tick
+  (15 cm caminando, 25 cm corriendo). Hipótesis: cuando al servidor no le llega la entrada de un tick, FishNet llama al
+  movimiento con datos vacíos y el jugador queda quieto ese tick en el servidor. Se agregó un contador
+  ("entradas faltantes") y la opción de prueba `-repeatinput` (repetir la última entrada, sin salto, hasta 3 ticks)
+  para comparar.
+- Si la PC se satura (CPU al 100 %), las correcciones se disparan (hasta 3,5 m). Es una limitación de correr 21
+  procesos en una sola PC, no del servidor.
