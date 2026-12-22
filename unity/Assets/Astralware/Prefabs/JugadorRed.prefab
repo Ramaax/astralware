@@ -111,7 +111,7 @@ MonoBehaviour:
   _localReconcileCorrectionType: 2
   _graphicalObject: {fileID: 1955281184899888219}
   _detachGraphicalObject: 0
-  _enableStateForwarding: 1
+  _enableStateForwarding: 0
   _networkTransform: {fileID: 0}
   _ownerInterpolation: 1
   _ownerSmoothedProperties: 255
