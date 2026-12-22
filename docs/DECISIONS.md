@@ -19,4 +19,5 @@ Cada decisión: fecha, quién decide, contexto, alternativas descartadas. Nada q
 
 ## Pendientes técnicos
 
+- Correcciones raras de ~25 cm del propio jugador cuando una entrada llega tarde o se pierde (etapa 1d-bis). Revisar con red real antes del combate (fase 5).
 - Hosting, orquestación, presupuesto, anti-cheat (GDD §25).
