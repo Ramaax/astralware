@@ -87,9 +87,6 @@ namespace Astralware.Game.Net
 
         private const int MaxSnapshots = 16;
 
-        /// <summary>Máximo de ticks seguidos en que el servidor repite la última entrada si no llega una nueva.</summary>
-        private const int MaxRepeatedInputs = 3;
-
         private struct Snapshot
         {
             public uint Tick;
@@ -106,10 +103,6 @@ namespace Astralware.Game.Net
         private UnityMotorWorld? _world;
         private MotorState _state;
         private readonly List<Snapshot> _snapshots = new List<Snapshot>(MaxSnapshots);
-
-        // Solo en el servidor, para jugadores con dueño: última entrada recibida y ticks seguidos sin entrada.
-        private ReplicateData _lastCreated;
-        private int _missingInARow;
 
         // Solo en el cliente dueño.
         private Camera? _camera;
@@ -157,6 +150,7 @@ namespace Astralware.Game.Net
         /// <inheritdoc />
         public override void OnStartServer()
         {
+            _metrics = FindAnyObjectByType<NetMetrics>();
             // Jugadores simulados por el servidor (prueba de carga 1d): sin dueño, los mueve un bot en el servidor.
             if (!Owner.IsValid)
             {
@@ -441,24 +435,11 @@ namespace Astralware.Game.Net
 
             if (IsServerStarted && Owner.IsValid && !IsOwner && state.ContainsTicked())
             {
-                if (state.ContainsCreated())
+                if (!state.ContainsCreated())
                 {
-                    _lastCreated = rd;
-                    _missingInARow = 0;
-                }
-                else
-                {
-                    // No llegó la entrada de este tick: FishNet llama con datos vacíos (el jugador se quedaría quieto).
-                    _missingInARow++;
+                    // No llegó la entrada de este tick: FishNet llama con datos vacíos. Repetir la última entrada
+                    // se probó en 1d-bis y empeoró las correcciones (casi siempre la entrada llega tarde y se aplica igual).
                     _metrics?.RecordMissingInput();
-                    if (NetSession.RepeatMissingInput && _missingInARow <= MaxRepeatedInputs)
-                    {
-                        // Prueba 1d-bis (-repeatinput): repetir la última entrada, sin salto, unos pocos ticks.
-                        var tick = rd.GetTick();
-                        rd = _lastCreated;
-                        rd.Jump = false;
-                        rd.SetTick(tick);
-                    }
                 }
             }
 

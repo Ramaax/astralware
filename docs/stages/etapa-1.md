@@ -145,7 +145,7 @@ El pico de 25 cm de FishNet ocurrió una vez entre los 50 y 55 s en un cliente y
 se vigila en 1d.
 
 ## 1d: prueba de carga (FishNet)
-Estado: medida el 2026-12-22. **El servidor cumple con margen; el ancho de banda no cumple.** Falta optimizar la replicación (1d-bis).
+Estado: medida el 2026-12-22 y optimizada en 1d-bis. Cumple tick y ancho de banda; quedan correcciones raras de ~25 cm (ver abajo).
 
 - **Jugadores simulados en el servidor**: `-serverbots N` crea N jugadores sin dueño que mueve un bot en el propio servidor
   (mismo motor y misma replicación que un jugador real). `-spread` los reparte por todo el planeta; sin él quedan
@@ -217,3 +217,17 @@ Problemas encontrados:
   para comparar.
 - Si la PC se satura (CPU al 100 %), las correcciones se disparan (hasta 3,5 m). Es una limitación de correr 21
   procesos en una sola PC, no del servidor.
+
+#### Resultados 1d-bis (segunda versión)
+- **Movimiento de los demás: suave.** Medido cuadro a cuadro, avanza 1–2 píxeles por fotograma (antes, saltos de
+  15–25 píxeles una vez por tick).
+- **Entradas faltantes** (escenario B, 20 clientes): ~140 por corrida, casi todas en los primeros 10 s mientras se
+  conectan; después 0 o 1 cada 5 s.
+- **`-repeatinput` empeora**: 15 correcciones ≥ 10 cm repitiendo frente a 2 sin repetir. Casi siempre la entrada llega
+  tarde y el servidor la aplica igual en el tick siguiente; repetirla hace avanzar al jugador dos veces. Se quitó.
+- **Quedan correcciones raras de ~25 cm**: 1–2 por corrida de 2 min con 20 clientes, ~220–260 ms después de una
+  entrada que llegó tarde o se perdió (con 2 % de pérdida simulada). La media del p99 es 0,003 cm. Arreglo posible,
+  sin probar: no simular en el servidor el tick sin entrada (con un tope) y, si una entrada se pierde del todo,
+  simular el tick salteado con la anterior. Queda en pendientes técnicos.
+- Bajada por cliente 4,2 KB/s, tick del servidor 1,1 ms de media y 1,8 ms de p99, CPU del servidor 12,5 %.
+- Corregido: el contador de entradas faltantes daba 0 en el servidor dedicado (faltaba la referencia a las métricas).
