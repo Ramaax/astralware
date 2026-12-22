@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using Astralware.Core.Mathematics;
 using Astralware.Core.Movement;
+using Astralware.Game.Characters;
 using Astralware.Game.Prototype;
 using FishNet.Object;
 using FishNet.Object.Prediction;
@@ -92,10 +93,16 @@ namespace Astralware.Game.Net
             public uint Tick;
             public Vector3d Position;
             public Vector3d Forward;
+            public bool Grounded;
             public bool Crouching;
         }
 
+        // Bits del último byte de la instantánea.
+        private const byte CrouchingFlag = 1;
+        private const byte AirborneFlag = 2;
+
         [SerializeField] private Transform? visual;
+        [SerializeField] private SuitAnimator? suit;
         [SerializeField] private float lookSensitivity = 0.1f;
 
         private readonly MotorSettings _settings = new MotorSettings();
@@ -235,6 +242,7 @@ namespace Astralware.Game.Net
 
         private void LateUpdate()
         {
+            UpdateSuit();
             if (_camera == null || _planet == null)
             {
                 return;
@@ -280,7 +288,8 @@ namespace Astralware.Game.Net
                 // La dirección se codifica con la posición ya redondeada a float, igual que la decodifica el cliente.
                 var position = _state.Position.ToUnity();
                 var up = position.ToDouble().Normalized;
-                SendSnapshot(position, EncodeYaw(up, _state.Forward), _state.Crouching ? (byte)1 : (byte)0);
+                var flags = (byte)((_state.Crouching ? CrouchingFlag : 0) | (_state.Grounded ? 0 : AirborneFlag));
+                SendSnapshot(position, EncodeYaw(up, _state.Forward), flags);
             }
         }
 
@@ -299,7 +308,8 @@ namespace Astralware.Game.Net
                 Tick = tick,
                 Position = local,
                 Forward = DecodeYaw(local.Normalized, yaw),
-                Crouching = (flags & 1) != 0,
+                Grounded = (flags & AirborneFlag) == 0,
+                Crouching = (flags & CrouchingFlag) != 0,
             };
 
             // Se insertan en orden de tick; los repetidos o demasiado viejos se descartan.
@@ -335,6 +345,7 @@ namespace Astralware.Game.Net
 
             var renderTick = TimeManager.Tick + TimeManager.GetTickPercentAsDouble() - InterpolationDelayTicks;
             Snapshot result;
+            var velocity = Vector3d.Zero;
             if (renderTick <= _snapshots[0].Tick)
             {
                 result = _snapshots[0];
@@ -362,12 +373,17 @@ namespace Astralware.Game.Net
                     Tick = a.Tick,
                     Position = a.Position + (b.Position - a.Position) * t,
                     Forward = forward,
+                    Grounded = t < 0.5 ? a.Grounded : b.Grounded,
                     Crouching = t < 0.5 ? a.Crouching : b.Crouching,
                 };
+                // La velocidad no viaja por la red: sale de las dos instantáneas y solo sirve para animar el traje.
+                velocity = (b.Position - a.Position) * (1.0 / ((b.Tick - a.Tick) * TimeManager.TickDelta));
                 _snapshots.RemoveRange(0, i - 1);
             }
 
-            _state = new MotorState(result.Position, result.Forward, Vector3d.Zero, 0, true, result.Crouching);
+            var up = result.Position.Normalized;
+            _state = new MotorState(result.Position, result.Forward, Vector3d.ProjectOnPlane(velocity, up), Vector3d.Dot(velocity, up),
+                result.Grounded, result.Crouching);
             ApplyTransform();
         }
 
@@ -475,6 +491,20 @@ namespace Astralware.Game.Net
             _metrics?.RecordCorrection(Vector3d.Distance(_preReconcilePosition, _state.Position));
         }
 
+        /// <summary>Anima el traje con el movimiento simulado (el dueño no lo ve: primera persona).</summary>
+        private void UpdateSuit()
+        {
+            if (suit == null || _planet == null)
+            {
+                return;
+            }
+
+            var facing = Quaternion.LookRotation(_state.Forward.ToUnity(), _state.Up.ToUnity());
+            var local = Quaternion.Inverse(facing) * _state.HorizontalVelocity.ToUnity();
+            local.y = (float)_state.VerticalSpeed;
+            suit.SetMotion(local, _state.Grounded, _state.Crouching, Time.deltaTime);
+        }
+
         private void ApplyTransform()
         {
             if (_planet == null)
@@ -484,12 +514,6 @@ namespace Astralware.Game.Net
 
             transform.position = _planet.transform.position + _state.Position.ToUnity();
             transform.rotation = Quaternion.LookRotation(_state.Forward.ToUnity(), _state.Up.ToUnity());
-            if (visual != null && visual.childCount > 0)
-            {
-                // Se escala el cuerpo (hijo del gráfico), no el gráfico, que lo mueve el suavizado de FishNet.
-                var scale = (float)((_state.Crouching ? _settings.CrouchHeight : _settings.StandingHeight) / _settings.StandingHeight);
-                visual.GetChild(0).localScale = new Vector3(1f, scale, 1f);
-            }
         }
     }
 }
