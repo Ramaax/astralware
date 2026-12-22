@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-22
+- Etapa 1 cerrada. 1d-bis: los demás jugadores se envían como instantáneas compactas interpoladas (17,7 KB/s por cliente con 100 a la vista, 4,2 KB/s repartidos). Pendiente: correcciones raras de ~25 cm.
 - Etapa 1c: comparación con Unity Netcode 7.3; se elige FishNet (DECISIONS #012).
 - Etapa 1d: prueba de carga con 100 jugadores. El servidor cumple con margen (tick p99 < 4 ms); el ancho de banda por cliente no cumple (350 KB/s con todos a la vista, 56 KB/s repartidos). Pendiente optimizar.
 

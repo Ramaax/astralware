@@ -1,6 +1,6 @@
 # Etapa 1: prueba técnica
 
-Estado: en curso. Rama `etapa-1-prueba-tecnica`.
+Estado: **cerrada el 2026-12-22** por rama, con un pendiente técnico anotado (ver "Cierre"). Rama `etapa-1-prueba-tecnica`.
 
 Objetivo: comprobar antes de construir contenido que el motor y la red aguantan lo que pide el GDD (§23, §24):
 caminar sobre planetas esféricos, precisión a distancias de sistema estelar y servidor autoritativo con muchos jugadores.
@@ -231,3 +231,22 @@ Problemas encontrados:
   simular el tick salteado con la anterior. Queda en pendientes técnicos.
 - Bajada por cliente 4,2 KB/s, tick del servidor 1,1 ms de media y 1,8 ms de p99, CPU del servidor 12,5 %.
 - Corregido: el contador de entradas faltantes daba 0 en el servidor dedicado (faltaba la referencia a las métricas).
+
+## Cierre (1e)
+Cerrada por rama el 2026-12-22.
+
+| Medida | Umbral | Resultado | |
+|---|---|---|---|
+| Tick del servidor | 30 Hz | 30 Hz | ✅ |
+| Tick con 100 jugadores | media ≤ 10 ms, p99 ≤ 25 ms | media 1,1 ms, p99 1,8 ms | ✅ |
+| Bajada por cliente | ≤ 8 KB/s repartidos, ≤ 25 KB/s todos a la vista | 4,2 y 17,7 KB/s | ✅ |
+| Precisión lejos del origen | sin temblor a 10.000 km | origen flotante (1a) | ✅ |
+| Correcciones del propio movimiento | < 10 cm | p99 0,003 cm; 1–2 de ~25 cm por partida de 2 min con 20 clientes y 2 % de pérdida | ⚠️ aceptado como pendiente |
+
+- Librería de red: FishNet 4.7.5 (DECISIONS #012).
+- Arquitectura de red resultante: el propio jugador con predicción y reconciliación; los demás con instantáneas
+  compactas a 10 Hz interpoladas; área de interés por distancia (200 m de prueba).
+- Pendiente técnico (DECISIONS, "Pendientes técnicos"): las correcciones raras de ~25 cm, a revisar con red real
+  antes del combate (fase 5).
+- Límites de lo medido: no hubo 100 conexiones reales (20 reales + 80 simuladas en el servidor), todo corrió en una
+  sola PC y la red fue simulada. No se puede afirmar todavía que el juego soporte 100 jugadores reales.
