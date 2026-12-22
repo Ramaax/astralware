@@ -1,0 +1,23 @@
+{
+  "name": "Astralware.Netcode1c",
+  "rootNamespace": "Astralware.Netcode1c",
+  "references": [
+    "Astralware.Core",
+    "Unity.NetCode",
+    "Unity.Entities",
+    "Unity.Collections",
+    "Unity.Burst",
+    "Unity.Mathematics",
+    "Unity.Networking.Transport",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

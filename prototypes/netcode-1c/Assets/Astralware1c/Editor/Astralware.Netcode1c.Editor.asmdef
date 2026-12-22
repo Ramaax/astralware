@@ -1,0 +1,22 @@
+{
+  "name": "Astralware.Netcode1c.Editor",
+  "rootNamespace": "Astralware.Netcode1c.Editor",
+  "references": [
+    "Astralware.Netcode1c",
+    "Astralware.Core",
+    "Unity.NetCode",
+    "Unity.Entities",
+    "Unity.NetCode.Authoring.Hybrid"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

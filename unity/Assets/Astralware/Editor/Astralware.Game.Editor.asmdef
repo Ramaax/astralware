@@ -1,0 +1,22 @@
+{
+  "name": "Astralware.Game.Editor",
+  "rootNamespace": "Astralware.Game.Editor",
+  "references": [
+    "Astralware.Game",
+    "Astralware.Game.Net",
+    "Astralware.Core",
+    "FishNet.Runtime",
+    "GameKit.Dependencies"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
