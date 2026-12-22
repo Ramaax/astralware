@@ -330,8 +330,8 @@ def build_arm(mb, s):
 
     mb.box(wrist + axis * 0.058, (0.092, 0.084, 0.042), "grey", hand, basis, 0.3)
     mb.box(wrist + axis * 0.052 + out * 0.023, (0.066, 0.062, 0.016), "orange", hand, basis, 0.3)
-    d1, r1 = curl(12)
-    d2, r2 = curl(38)
+    d1, r1 = curl(24)
+    d2, r2 = curl(66)
     for i, length in enumerate((0.043, 0.048, 0.045, 0.036)):
         root = wrist + axis * 0.100 + Y * (-0.0315 + 0.021 * i)
         mid = root + d1 * length
@@ -487,6 +487,24 @@ def curve(t, keys):
     return keys[-1][1]
 
 
+def spline(u, keys, column, start=None):
+    """Curva cúbica que pasa por las claves (u, a, b, c...). start: pendiente inicial opcional."""
+    pts = [(k[0], k[column]) for k in keys]
+
+    def slope(i):
+        if i == 0:
+            return start if start is not None else (pts[1][1] - pts[0][1]) / (pts[1][0] - pts[0][0])
+        if i == len(pts) - 1:
+            return (pts[i][1] - pts[i - 1][1]) / (pts[i][0] - pts[i - 1][0])
+        return (pts[i + 1][1] - pts[i - 1][1]) / (pts[i + 1][0] - pts[i - 1][0])
+
+    i = next(k for k in range(len(pts) - 1) if u <= pts[k + 1][0] or k == len(pts) - 2)
+    (u0, v0), (u1, v1) = pts[i], pts[i + 1]
+    w, x = u1 - u0, (u - u0) / (u1 - u0)
+    return ((2 * x**3 - 3 * x**2 + 1) * v0 + (x**3 - 2 * x**2 + x) * w * slope(i)
+            + (3 * x**2 - 2 * x**3) * v1 + (x**3 - x**2) * w * slope(i + 1))
+
+
 class Pose:
     """Pose en ejes del personaje. Rotación +X: inclinarse adelante, pierna o brazo hacia atrás."""
 
@@ -564,10 +582,18 @@ def gait(t, direction, speed, period, duty, style):
         ph = (t + offset) % 1.0
         if ph < duty:
             u = ph / duty
-            along = stride * (0.5 - u)
-            heel = curve(u, [(0, -style["heel"]), (0.3, 0), (0.55, 0), (1, style["toe_off"])])
+            along = style.get("reach", stride / 2) - stride * u
+            heel = curve(u, [(0, -style["heel"]), (0.25, 0), (style.get("flat", 0.55), 0), (1, style["toe_off"])])
             lift = 0.0
             toes = -max(heel, 0)
+        elif "swing" in style:
+            # Zancada de carrera: el pie sale atrás, sube hacia el glúteo, pasa bajo la cadera y vuelve hacia el suelo.
+            u = (ph - duty) / (1 - duty)
+            keys = [(0.0, style["reach"] - stride, 0.0, style["toe_off"])] + style["swing"] + [(1.0, style["reach"], 0.0, -style["heel"])]
+            along = spline(u, keys, 1, start=-0.8)
+            lift = max(spline(u, keys, 2), 0.0)
+            heel = spline(u, keys, 3)
+            toes = -style["toe_off"] * (1 - smooth(u * 3))
         else:
             u = (ph - duty) / (1 - duty)
             m = -stride / duty * (1 - duty) * style["follow"]
@@ -591,7 +617,8 @@ def gait(t, direction, speed, period, duty, style):
     w = 2 * math.pi
     bob = -math.cos(2 * w * (t - duty / 2)) * style["bob"]
     side = math.cos(w * (t - duty / 2)) * style["sway"]
-    p.hips = leg @ Vector((side, 0, crouch + bob))
+    # La cadera va un poco adelantada: el cuerpo se inclina en bloque desde los pies, no se dobla por la cintura.
+    p.hips = leg @ Vector((side, 0, crouch + bob)) + travel * style.get("forward", 0)
     twist = -math.cos(w * t) * style["twist"] * (-1 if back else 1)
     lean = style["lean"] * (-0.35 if back else 1)
     tilt = rz(direction) @ Vector((1, 0, 0))
@@ -603,8 +630,9 @@ def gait(t, direction, speed, period, duty, style):
     p.spine = upright @ rx(style["spine"]) @ rz(-(turn + twist) * 0.6)
     p.chest = rx(style["spine"]) @ rz(-(turn + twist) * 0.4 - twist * 0.9)
     total = hips_pitch + 2 * style["spine"] + (lean if direction in (0, 180) else 0)
-    p.neck = rx(-total * 0.4) @ rz(twist * 0.5)
-    p.head = rx(-total * 0.5 + math.cos(2 * w * (t - duty / 2)) * style["nod"]) @ rz(twist * 0.4)
+    gaze = style.get("gaze", 0.9)                       # cuánto compensa la cabeza para mirar al frente
+    p.neck = rx(-total * gaze * 0.4) @ rz(twist * 0.5)
+    p.head = rx(-total * gaze * 0.6 + math.cos(2 * w * (t - duty / 2)) * style["nod"]) @ rz(twist * 0.4)
     for s in (1, -1):
         c = math.cos(w * t) * s * (-0.6 if back else 1)
         a = p.arm[s]
@@ -614,12 +642,21 @@ def gait(t, direction, speed, period, duty, style):
     return p
 
 
-WALK = dict(hips=-0.040, bob=0.022, sway=0.012, twist=8, roll=3, lean=5, hips_pitch=0, spine=1.5, nod=1.5, turn=50, width=0.100,
-            heel=14, toe_off=32, kick=48, follow=0.22, lift=0.105, splay=4, arm=30, arm_base=2, elbow=-38, elbow_var=12,
-            arm_out=15, inward=14)
-RUN = dict(hips=-0.050, bob=0.034, sway=0.008, twist=12, roll=3, lean=17, hips_pitch=0, spine=3, nod=2, turn=50, width=0.088,
-           heel=8, toe_off=42, kick=72, follow=0.22, lift=0.230, splay=2, arm=46, arm_base=4, elbow=-80, elbow_var=6,
-           arm_out=17, inward=20)
+# A 4,5 m/s nadie camina: el paso normal del juego es un trote suave.
+WALK = dict(hips=-0.034, bob=0.026, sway=0.010, twist=7, roll=3, lean=8, hips_pitch=0, spine=2, nod=1, gaze=0.7, forward=0.025, turn=50, width=0.085,
+            heel=6, toe_off=50, flat=0.45, reach=0.25, splay=3,
+            swing=[(0.22, -0.46, 0.13, 72), (0.48, -0.10, 0.19, 40), (0.74, 0.25, 0.12, 4), (0.90, 0.31, 0.04, -8)],
+            arm=25, arm_base=20, elbow=-52, elbow_var=10, arm_out=13, inward=16)
+RUN = dict(hips=-0.046, bob=0.034, sway=0.006, twist=11, roll=3, lean=15, hips_pitch=0, spine=3, nod=1.5, gaze=0.7, forward=0.045, turn=50, width=0.070,
+           heel=2, toe_off=58, flat=0.40, reach=0.25, splay=1,
+           swing=[(0.22, -0.52, 0.28, 95), (0.46, -0.08, 0.36, 62), (0.72, 0.34, 0.25, 12), (0.90, 0.36, 0.08, -4)],
+           arm=38, arm_base=26, elbow=-82, elbow_var=8, arm_out=14, inward=18)
+WALK_BACK = dict(hips=-0.040, bob=0.022, sway=0.012, twist=6, roll=3, lean=5, hips_pitch=0, spine=1.5, nod=1, turn=0, width=0.100,
+                 heel=14, toe_off=32, kick=48, follow=0.22, lift=0.105, splay=4, arm=20, arm_base=2, elbow=-50, elbow_var=6,
+                 arm_out=17, inward=18)
+RUN_BACK = dict(hips=-0.050, bob=0.030, sway=0.010, twist=8, roll=3, lean=8, hips_pitch=0, spine=2, nod=1.5, turn=0, width=0.095,
+                heel=8, toe_off=36, kick=60, follow=0.22, lift=0.170, splay=3, arm=28, arm_base=2, elbow=-70, elbow_var=6,
+                arm_out=18, inward=20)
 CROUCH = dict(hips=-0.480, bob=0.010, sway=0.018, twist=6, roll=2, lean=2, hips_pitch=22, spine=17, nod=0.5, turn=40, width=0.130,
               heel=4, toe_off=24, kick=28, follow=0.35, lift=0.070, splay=12, arm=12, arm_base=-28, elbow=-62, elbow_var=6,
               arm_out=20, inward=24)
@@ -697,9 +734,11 @@ def land(t):
 def clips():
     """(nombre, duración en s, en bucle, función de t en 0..1)"""
     out = [("Idle", 3.0, True, idle), ("CrouchIdle", 3.0, True, crouch_idle)]
-    for name, speed, period, duty, style in (("Walk", WALK_SPEED, 0.50, 0.27, WALK), ("Run", RUN_SPEED, 0.45, 0.20, RUN),
-                                             ("CrouchWalk", CROUCH_SPEED, 0.60, 0.42, CROUCH)):
+    for name, speed, normal, backwards in (("Walk", WALK_SPEED, (0.62, 0.27, WALK), (0.50, 0.27, WALK_BACK)),
+                                           ("Run", RUN_SPEED, (0.54, 0.21, RUN), (0.45, 0.20, RUN_BACK)),
+                                           ("CrouchWalk", CROUCH_SPEED, (0.60, 0.42, CROUCH), (0.60, 0.42, CROUCH))):
         for suffix, angle in (("Forward", 0), ("Back", 180), ("Left", 90), ("Right", -90)):
+            period, duty, style = backwards if angle == 180 else normal
             out.append((name + suffix, period, True,
                         lambda t, a=angle, v=speed, T=period, d=duty, st=style: gait(t % 1.0, a, v, T, d, st)))
     out += [("AirUp", 1.0, True, lambda t: air(t, 1)), ("AirMid", 1.0, True, lambda t: air(t, 0)),

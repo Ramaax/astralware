@@ -15,6 +15,8 @@ Estado: **en curso**. Adelanta la parte visual de la etapa 3 a pedido de rama (2
 - En Unity, *Astralware → Traje → Actualizar traje T1 y ponerlo en el jugador* prepara importación, material, Animator y prefabs.
 - Las velocidades de las animaciones son las de `MotorSettings` (4,5 / 7,5 / 2 m/s). Si cambian, hay que cambiarlas también en
   `build_suit.py` y regenerar, o los pies patinan.
+- Caminar y correr se rehicieron el 22/12/2026 porque rama vio rara la postura: el cuerpo se inclina en bloque, los brazos van más
+  bajos y la zancada empuja hacia atrás. A 4,5 m/s la animación de caminar es un trote, porque a esa velocidad no se camina.
 - `SuitAnimator` solo presenta: la posición la sigue decidiendo el motor. Para los demás jugadores, la velocidad se calcula entre
   instantáneas; "en el aire" usa un bit libre de la instantánea, así que no aumenta el ancho de banda.
 
