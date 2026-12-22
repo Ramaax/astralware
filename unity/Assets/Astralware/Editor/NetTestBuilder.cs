@@ -3,7 +3,9 @@
 using System.IO;
 using Astralware.Game.Net;
 using Astralware.Game.Prototype;
+using FishNet.Component.Observing;
 using FishNet.Component.Spawning;
+using FishNet.Managing.Observing;
 using FishNet.Managing;
 using FishNet.Managing.Transporting;
 using FishNet.Object;
@@ -25,6 +27,9 @@ namespace Astralware.Game.Editor
 
         /// <summary>Prefab del jugador en red.</summary>
         public const string PlayerPrefabPath = "Assets/Astralware/Prefabs/JugadorRed.prefab";
+
+        /// <summary>Condición de área de interés.</summary>
+        public const string AoiPath = "Assets/Astralware/Prefabs/AreaDeInteres.asset";
 
         /// <summary>Carpeta de la build (fuera de Assets, ignorada por git).</summary>
         public const string BuildFolder = "Builds/Prueba1b";
@@ -53,7 +58,24 @@ namespace Astralware.Game.Editor
             spawner.SetPlayerPrefab(prefab);
             spawner.Spawns = CreateSpawns(settings.PlanetRadius);
             networkGo.AddComponent<NetMetrics>();
-            networkGo.AddComponent<NetSession>();
+            var session = networkGo.AddComponent<NetSession>();
+
+            // Área de interés (1d): cada cliente recibe solo los jugadores a menos de esta distancia. Ajustable con -aoi.
+            var aoi = AssetDatabase.LoadAssetAtPath<DistanceCondition>(AoiPath);
+            if (aoi == null)
+            {
+                aoi = ScriptableObject.CreateInstance<DistanceCondition>();
+                aoi.SetMaximumDistance(200f);
+                AssetDatabase.CreateAsset(aoi, AoiPath);
+            }
+
+            var observers = networkGo.AddComponent<ObserverManager>();
+            var observersSo = new SerializedObject(observers);
+            var conditions = observersSo.FindProperty("_defaultConditions");
+            conditions.arraySize = 1;
+            conditions.GetArrayElementAtIndex(0).objectReferenceValue = aoi;
+            observersSo.ApplyModifiedPropertiesWithoutUndo();
+            session.Configure(prefab, aoi);
 
             var cameraGo = new GameObject("Cámara general");
             var camera = cameraGo.AddComponent<Camera>();

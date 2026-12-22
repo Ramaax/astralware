@@ -15,6 +15,9 @@ namespace Astralware.Game.Net
     /// <item><c>-bot</c>: el jugador lo mueve un bot (pruebas automáticas); <c>-seed N</c> lo hace distinto.</item>
     /// <item><c>-lat MS</c> y <c>-loss F</c>: latencia simulada por sentido y pérdida (0,02 = 2 %). Solo en builds de desarrollo.</item>
     /// <item><c>-duration S</c>: cierra tras S segundos y escribe el resumen de mediciones.</item>
+    /// <item><c>-serverbots N</c>: el servidor crea N jugadores simulados (prueba de carga 1d).</item>
+    /// <item><c>-spread</c>: los jugadores simulados aparecen repartidos por todo el planeta (si no, cerca del polo, a la vista).</item>
+    /// <item><c>-aoi M</c>: área de interés en metros (cada cliente solo recibe lo que está a menos de M); 0 = sin límite.</item>
     /// </list>
     /// Sin argumentos muestra botones para elegir.
     /// </summary>
@@ -23,7 +26,11 @@ namespace Astralware.Game.Net
     {
         private const ushort DefaultPort = 7770;
 
+        [SerializeField] private FishNet.Object.NetworkObject? playerPrefab;
+        [SerializeField] private FishNet.Component.Observing.DistanceCondition? areaOfInterest;
+
         private NetworkManager? _network;
+        private bool _botsSpawned;
         private NetMetrics? _metrics;
         private float _quitAt = -1f;
         private string _address = "127.0.0.1";
@@ -86,8 +93,21 @@ namespace Astralware.Game.Net
             }
         }
 
+        /// <summary>Configura las referencias (constructor de escena).</summary>
+        public void Configure(FishNet.Object.NetworkObject prefab, FishNet.Component.Observing.DistanceCondition aoi)
+        {
+            playerPrefab = prefab;
+            areaOfInterest = aoi;
+        }
+
         private void Update()
         {
+            if (!_botsSpawned && _network != null && _network.IsServerStarted)
+            {
+                _botsSpawned = true;
+                SpawnServerBots();
+            }
+
             if (_quitAt > 0f && Time.unscaledTime >= _quitAt)
             {
                 _quitAt = -1f;
@@ -151,6 +171,17 @@ namespace Astralware.Game.Net
                 Application.targetFrameRate = 60;
             }
 
+            if (areaOfInterest != null)
+            {
+                // Se ajusta antes de crear objetos: cada objeto clona la condición al aparecer.
+                if (TryGetArg("-aoi", out var aoiText) && float.TryParse(aoiText, NumberStyles.Float, CultureInfo.InvariantCulture, out var aoi))
+                {
+                    areaOfInterest.SetMaximumDistance(aoi > 0f ? aoi : 1e6f);
+                }
+
+                Debug.Log($"[1d] Área de interés: {areaOfInterest.GetMaximumDistance():F0} m");
+            }
+
             var port = TryGetArg("-port", out var p) && ushort.TryParse(p, out var parsed) ? parsed : DefaultPort;
             _network!.ServerManager.StartConnection(port);
             Debug.Log($"[1b] Servidor iniciado en el puerto {port}");
@@ -169,6 +200,45 @@ namespace Astralware.Game.Net
             var port = TryGetArg("-port", out var p) && ushort.TryParse(p, out var parsed) ? parsed : DefaultPort;
             _network!.ClientManager.StartConnection(_address, port);
             Debug.Log($"[1b] Cliente conectando a {_address}:{port}");
+        }
+
+        private void SpawnServerBots()
+        {
+            if (!TryGetArg("-serverbots", out var text) || !int.TryParse(text, out var count) || count <= 0 || playerPrefab == null)
+            {
+                return;
+            }
+
+            var planet = FindAnyObjectByType<Astralware.Game.Prototype.PlanetBody>();
+            var radius = planet != null ? planet.Radius : 500f;
+            var spread = HasArg("-spread");
+            var random = new System.Random(7);
+            for (var i = 0; i < count; i++)
+            {
+                Vector3 direction;
+                if (spread)
+                {
+                    // Punto uniforme sobre la esfera.
+                    var z = (float)(random.NextDouble() * 2 - 1);
+                    var angle = (float)(random.NextDouble() * Mathf.PI * 2);
+                    var r = Mathf.Sqrt(1 - z * z);
+                    direction = new Vector3(r * Mathf.Cos(angle), z, r * Mathf.Sin(angle));
+                }
+                else
+                {
+                    // Corona alrededor del polo +Y, hasta ~60 m de las apariciones de los clientes.
+                    var angle = (float)(random.NextDouble() * Mathf.PI * 2);
+                    var distance = 5f + (float)random.NextDouble() * 55f;
+                    direction = new Vector3(Mathf.Cos(angle) * distance / radius, 1f, Mathf.Sin(angle) * distance / radius).normalized;
+                }
+
+                var position = direction * (radius + 0.05f);
+                var rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.forward + Vector3.right * 0.01f, direction), direction);
+                var bot = Instantiate(playerPrefab, position, rotation);
+                _network!.ServerManager.Spawn(bot);
+            }
+
+            Debug.Log($"[1d] {count} jugadores simulados en el servidor ({(spread ? "repartidos por el planeta" : "cerca del polo, a la vista")})");
         }
 
         private void ConfigureLatency()

@@ -143,3 +143,14 @@ Prefab JugadorGhost is already registered."
 Ambas cumplen el umbral de sensación de juego (< 10 cm). Con 2 jugadores no se sabe cómo escalan: eso lo mide 1d.
 El pico de 25 cm de FishNet ocurrió una vez entre los 50 y 55 s en un cliente y no se repitió en ninguna otra corrida;
 se vigila en 1d.
+
+## 1d: prueba de carga (FishNet)
+Estado: código listo, pendiente de medir en el PC de rama.
+
+- **Jugadores simulados en el servidor**: `-serverbots N` crea N jugadores sin dueño que mueve un bot en el propio servidor
+  (mismo motor y misma replicación que un jugador real). `-spread` los reparte por todo el planeta; sin él quedan
+  cerca de las apariciones, a la vista de todos.
+- **Área de interés**: condición de distancia de FishNet (`Assets/Astralware/Prefabs/AreaDeInteres.asset`, 200 m por
+  defecto, `-aoi M` para cambiarla, `-aoi 0` sin límite). Cada cliente solo recibe los jugadores cercanos.
+- **Escenarios**: (A) todos a la vista, sin área de interés; (B) repartidos por el planeta, con área de interés de 200 m.
+  En ambos: tantos clientes reales sin ventana como aguante el PC (objetivo ≥ 20) + jugadores del servidor hasta 100.

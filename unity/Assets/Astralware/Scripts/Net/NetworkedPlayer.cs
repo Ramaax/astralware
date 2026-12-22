@@ -124,6 +124,16 @@ namespace Astralware.Game.Net
         }
 
         /// <inheritdoc />
+        public override void OnStartServer()
+        {
+            // Jugadores simulados por el servidor (prueba de carga 1d): sin dueño, los mueve un bot en el servidor.
+            if (!Owner.IsValid)
+            {
+                _intent = new BotIntent(1000 + ObjectId);
+            }
+        }
+
+        /// <inheritdoc />
         public override void OnStartClient()
         {
             _metrics = FindAnyObjectByType<NetMetrics>();
@@ -173,7 +183,7 @@ namespace Astralware.Game.Net
 
         private void Update()
         {
-            if (!IsOwner || _intent == null)
+            if (!IsController || _intent == null)
             {
                 return;
             }
@@ -227,7 +237,7 @@ namespace Astralware.Game.Net
 
         private ReplicateData BuildInput()
         {
-            if (!IsOwner)
+            if (!IsController)
             {
                 return default;
             }
