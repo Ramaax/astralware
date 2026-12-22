@@ -181,6 +181,18 @@ Conclusiones:
   FishNet hace después de `OnPostTick` (la CPU del proceso lo refleja mejor); la línea "subida total" del servidor
   mide en realidad lo recibido.
 
-### 1d-bis: siguiente paso
-Reducir lo que se envía de los demás jugadores (frecuencia y tamaño del estado de los no propios), corregir las
-métricas de envío del servidor, investigar las correcciones de 15–30 cm y repetir A y B.
+### 1d-bis: reducción del ancho de banda
+Causa: con el reenvío de estados de FishNet, cada cliente recibía de cada jugador visible las entradas (con 3 de
+redundancia) y el estado completo de predicción, 30 veces por segundo (~123 bytes por tick).
+
+Cambio (solo técnico, sin cambiar mecánicas):
+- Reenvío de estados desactivado en el prefab: la entrada y el estado completo solo viajan entre el dueño y el servidor.
+  El propio jugador sigue con predicción y reconciliación como en 1b.
+- Los demás jugadores ya no se predicen en el cliente. El servidor manda a los observadores (respetando el área de
+  interés) una instantánea compacta cada 3 ticks (10 por segundo): posición local al planeta (3 float), dirección
+  como ángulo de 16 bits en el plano tangente y un byte de estado (agachado). El cliente las interpola con 8 ticks
+  (~267 ms) de retraso, sin extrapolar. Las instantáneas de cada jugador se reparten entre ticks según su id.
+- La línea del servidor "subida total" pasa a llamarse "recibido de todos" (es lo que mide).
+
+Estimación antes de medir: ~25 bytes por instantánea con cabeceras → ~0,25 KB/s por jugador visible + ~1,5 KB/s del
+estado propio. Pendiente de medir repitiendo A y B. Las correcciones de 15–30 cm siguen sin causa identificada.

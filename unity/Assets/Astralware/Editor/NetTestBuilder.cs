@@ -153,6 +153,8 @@ namespace Astralware.Game.Editor
             objectSo.FindProperty("_enablePrediction").boolValue = true;
             objectSo.FindProperty("_predictionType").enumValueIndex = 0; // Other: no usa Rigidbody.
             objectSo.FindProperty("_graphicalObject").objectReferenceValue = visual;
+            // 1d-bis: la entrada y el estado completo solo van al dueño; los demás reciben instantáneas compactas.
+            objectSo.FindProperty("_enableStateForwarding").boolValue = false;
             objectSo.ApplyModifiedPropertiesWithoutUndo();
 
             var playerSo = new SerializedObject(player);

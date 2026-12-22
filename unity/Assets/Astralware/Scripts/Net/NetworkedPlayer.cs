@@ -1,5 +1,7 @@
 #nullable enable
 
+using System;
+using System.Collections.Generic;
 using Astralware.Core.Mathematics;
 using Astralware.Core.Movement;
 using Astralware.Game.Prototype;
@@ -16,6 +18,9 @@ namespace Astralware.Game.Net
     /// El cliente dueño envía solo su entrada; el servidor ejecuta <see cref="PlanetaryMotor"/> y devuelve el estado
     /// autoritativo. El cliente predice con el mismo motor y, al recibir el estado, reconcilia y repite las entradas
     /// pendientes. Nunca se acepta una posición enviada por el cliente.
+    /// Los demás jugadores (1d-bis) no se predicen: el servidor manda una instantánea compacta cada
+    /// <see cref="SnapshotInterval"/> ticks y el cliente la interpola con un retraso fijo. El reenvío de estados de
+    /// FishNet está desactivado en el prefab, así que la entrada y el estado completo solo van al dueño.
     /// </summary>
     [RequireComponent(typeof(CapsuleCollider))]
     public sealed class NetworkedPlayer : TickNetworkBehaviour
@@ -74,6 +79,22 @@ namespace Astralware.Game.Net
             public void SetTick(uint value) => _tick = value;
         }
 
+        /// <summary>Ticks entre instantáneas de un jugador para los demás (3 = 10 por segundo a 30 Hz).</summary>
+        public const int SnapshotInterval = 3;
+
+        /// <summary>Retraso de interpolación de los demás jugadores, en ticks (~267 ms a 30 Hz).</summary>
+        public const int InterpolationDelayTicks = 8;
+
+        private const int MaxSnapshots = 16;
+
+        private struct Snapshot
+        {
+            public uint Tick;
+            public Vector3d Position;
+            public Vector3d Forward;
+            public bool Crouching;
+        }
+
         [SerializeField] private Transform? visual;
         [SerializeField] private float lookSensitivity = 0.1f;
 
@@ -81,7 +102,7 @@ namespace Astralware.Game.Net
         private PlanetBody? _planet;
         private UnityMotorWorld? _world;
         private MotorState _state;
-        private ReplicateData _lastTicked;
+        private readonly List<Snapshot> _snapshots = new List<Snapshot>(MaxSnapshots);
 
         // Solo en el cliente dueño.
         private Camera? _camera;
@@ -94,6 +115,9 @@ namespace Astralware.Game.Net
         private IPlayerIntent? _intent;
         private Vector3d _preReconcilePosition;
         private NetMetrics? _metrics;
+
+        /// <summary>Visto desde un cliente que no es el dueño: se interpola, no se simula.</summary>
+        private bool IsRemoteView => !IsServerStarted && !IsOwner;
 
         /// <summary>Estado simulado actual (local al planeta).</summary>
         public MotorState State => _state;
@@ -226,13 +250,135 @@ namespace Astralware.Game.Net
         /// <inheritdoc />
         protected override void TimeManager_OnTick()
         {
+            if (IsRemoteView)
+            {
+                UpdateRemoteView();
+                return;
+            }
+
             PerformReplicate(BuildInput());
         }
 
         /// <inheritdoc />
         protected override void TimeManager_OnPostTick()
         {
+            if (IsRemoteView)
+            {
+                return;
+            }
+
             CreateReconcile();
+            if (IsServerInitialized && (TimeManager.LocalTick + (uint)ObjectId) % SnapshotInterval == 0)
+            {
+                // La dirección se codifica con la posición ya redondeada a float, igual que la decodifica el cliente.
+                var position = _state.Position.ToUnity();
+                var up = position.ToDouble().Normalized;
+                SendSnapshot(position, EncodeYaw(up, _state.Forward), _state.Crouching ? (byte)1 : (byte)0);
+            }
+        }
+
+        [ObserversRpc(ExcludeOwner = true)]
+        private void SendSnapshot(Vector3 position, ushort yaw, byte flags, Channel channel = Channel.Unreliable)
+        {
+            if (!IsRemoteView)
+            {
+                return;
+            }
+
+            var tick = TimeManager.LastPacketTick.LastRemoteTick;
+            var local = position.ToDouble();
+            var snapshot = new Snapshot
+            {
+                Tick = tick,
+                Position = local,
+                Forward = DecodeYaw(local.Normalized, yaw),
+                Crouching = (flags & 1) != 0,
+            };
+
+            // Se insertan en orden de tick; los repetidos o demasiado viejos se descartan.
+            var index = _snapshots.Count;
+            while (index > 0 && _snapshots[index - 1].Tick > tick)
+            {
+                index--;
+            }
+
+            if (index > 0 && _snapshots[index - 1].Tick == tick)
+            {
+                return;
+            }
+
+            if (index == 0 && _snapshots.Count >= MaxSnapshots)
+            {
+                return;
+            }
+
+            _snapshots.Insert(index, snapshot);
+            if (_snapshots.Count > MaxSnapshots)
+            {
+                _snapshots.RemoveAt(0);
+            }
+        }
+
+        private void UpdateRemoteView()
+        {
+            if (_snapshots.Count == 0)
+            {
+                return;
+            }
+
+            var renderTick = (long)TimeManager.Tick - InterpolationDelayTicks;
+            Snapshot result;
+            if (renderTick <= _snapshots[0].Tick)
+            {
+                result = _snapshots[0];
+            }
+            else if (renderTick >= _snapshots[_snapshots.Count - 1].Tick)
+            {
+                // Sin extrapolar: si faltan instantáneas, se queda en la última.
+                result = _snapshots[_snapshots.Count - 1];
+                _snapshots.RemoveRange(0, _snapshots.Count - 1);
+            }
+            else
+            {
+                var i = 1;
+                while (_snapshots[i].Tick < renderTick)
+                {
+                    i++;
+                }
+
+                var a = _snapshots[i - 1];
+                var b = _snapshots[i];
+                var t = (double)(renderTick - a.Tick) / (b.Tick - a.Tick);
+                var forward = Vector3.Slerp(a.Forward.ToUnity(), b.Forward.ToUnity(), (float)t).ToDouble();
+                result = new Snapshot
+                {
+                    Tick = (uint)renderTick,
+                    Position = a.Position + (b.Position - a.Position) * t,
+                    Forward = forward,
+                    Crouching = t < 0.5 ? a.Crouching : b.Crouching,
+                };
+                _snapshots.RemoveRange(0, i - 1);
+            }
+
+            _state = new MotorState(result.Position, result.Forward, Vector3d.Zero, 0, true, result.Crouching);
+            ApplyTransform();
+        }
+
+        /// <summary>Ángulo de la dirección en el plano tangente, respecto de una tangente de referencia fija.</summary>
+        private static ushort EncodeYaw(Vector3d up, Vector3d forward)
+        {
+            var reference = PlanetaryMotor.AnyTangent(up);
+            var side = Vector3d.Cross(up, reference);
+            var angle = Math.Atan2(Vector3d.Dot(forward, side), Vector3d.Dot(forward, reference));
+            return (ushort)Math.Round((angle + Math.PI) / (2 * Math.PI) * ushort.MaxValue);
+        }
+
+        private static Vector3d DecodeYaw(Vector3d up, ushort yaw)
+        {
+            var reference = PlanetaryMotor.AnyTangent(up);
+            var side = Vector3d.Cross(up, reference);
+            var angle = yaw / (double)ushort.MaxValue * 2 * Math.PI - Math.PI;
+            return reference * Math.Cos(angle) + side * Math.Sin(angle);
         }
 
         private ReplicateData BuildInput()
@@ -275,19 +421,9 @@ namespace Astralware.Game.Net
                 return;
             }
 
-            // Otros jugadores vistos desde un cliente: si aún no llegó su entrada, se supone que repiten la última
-            // durante un tick como mucho (sin salto), como en la guía de FishNet.
-            if (!IsServerStarted && !IsOwner)
+            if (IsRemoteView)
             {
-                if (state.ContainsTicked())
-                {
-                    _lastTicked = rd;
-                }
-                else if (state.IsFuture() && rd.GetTick() - _lastTicked.GetTick() <= 1)
-                {
-                    rd = _lastTicked;
-                    rd.Jump = false;
-                }
+                return;
             }
 
             var input = new MotorInput(rd.Move.x, rd.Move.y, rd.Look.ToDouble(), rd.Run, rd.Crouch, rd.Jump);
@@ -304,6 +440,11 @@ namespace Astralware.Game.Net
         [Reconcile]
         private void PerformReconcile(ReconcileData rd, Channel channel = Channel.Unreliable)
         {
+            if (IsRemoteView)
+            {
+                return;
+            }
+
             _state = new MotorState(rd.Position.ToDouble(), rd.Forward.ToDouble(), rd.HorizontalVelocity.ToDouble(),
                 rd.VerticalSpeed, rd.Grounded, rd.Crouching);
             ApplyTransform();

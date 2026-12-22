@@ -140,7 +140,7 @@ namespace Astralware.Game.Net
 
             if (_network != null && _network.ServerManager.Started)
             {
-                lines.Add(string.Format(inv, "servidor: {0} clientes, subida total {1:F2} KB/s, tick medio {2:F3} ms p99 {3:F3} ms",
+                lines.Add(string.Format(inv, "servidor: {0} clientes, recibido de todos {1:F2} KB/s, tick medio {2:F3} ms p99 {3:F3} ms",
                     _network.ServerManager.Clients.Count, _serverBytes / 1024.0 / seconds, Mean(_tickMs), Percentile(_tickMs, 0.99)));
             }
 
