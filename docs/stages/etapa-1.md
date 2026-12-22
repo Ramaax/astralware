@@ -97,7 +97,7 @@ Servidor: tick medio 0,10 ms, p99 0,15 ms; máximo ~48 ms solo en los primeros s
 La carga real se mide en 1d.
 
 ## 1c: misma prueba con Unity Netcode 7.3 (GhostObjects)
-Estado: compila y funciona en el PC de rama (importación 112 s, build 220 s); medición preliminar abajo.
+Estado: **verificada** en el PC de rama (importación 112 s, build 220 s). Comparación final abajo.
 
 - **Versión**: Unity Netcode (`com.unity.netcode`, antes Netcode for Entities) **7.3.0**, publicada el 6/12/2026, en lugar
   de la 7.2.0/NGO 3.2 del plan: es la última y corrige errores de GhostObjects. NGO 3.2 solo hace falta para mezclar con
@@ -128,3 +128,18 @@ corrían sin límite de fotogramas en modo sin ventana; se corrigió (60 FPS) y 
 (1b usa URP) y es una sola corrida por caso. El ancho de banda de 1c no se midió. La red simulada de Unity Netcode solo
 existe con `NETCODE_DEBUG` en la build (corregido en el constructor). Aviso sin efecto visible: "Cannot register prefab!
 Prefab JugadorGhost is already registered."
+
+### Comparación final 1c frente a 1b (22/12/2026, todo a 60 FPS, red simulada ~100 ms extra y 2 % de pérdida, 2 corridas)
+
+| | 1c Unity Netcode 7.3 | 1b FishNet 4.7.5 |
+|---|---|---|
+| CPU del servidor (% de un núcleo) | 5,7-5,9 % | 4,1-4,3 % |
+| CPU por cliente | 10-12 % | 4-5 % (con el límite de 60 FPS de su ClientManager) |
+| Memoria del servidor en uso / privada | ~300 / ~490 MB | ~217 / ~337 MB |
+| Memoria por cliente en uso | ~297 MB | ~215 MB |
+| Corrección media / máx. tras aparecer | 0,054 / 0,14 cm | 0,001 / 0,00 cm (una corrida: un pico aislado de 25 cm) |
+| Ancho de banda de bajada por cliente | no medido | ~5,2 KB/s |
+
+Ambas cumplen el umbral de sensación de juego (< 10 cm). Con 2 jugadores no se sabe cómo escalan: eso lo mide 1d.
+El pico de 25 cm de FishNet ocurrió una vez entre los 50 y 55 s en un cliente y no se repitió en ninguna otra corrida;
+se vigila en 1d.

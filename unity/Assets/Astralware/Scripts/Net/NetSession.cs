@@ -161,6 +161,8 @@ namespace Astralware.Game.Net
             _chosen = true;
             if (Application.isBatchMode)
             {
+                // FishNet aplica el límite de su ClientManager (500 por defecto) al conectar.
+                _network!.ClientManager.SetFrameRate(60);
                 Application.targetFrameRate = 60;
             }
 
