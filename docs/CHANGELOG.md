@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22
+- Etapa 1c: comparación con Unity Netcode 7.3; se elige FishNet (DECISIONS #012).
+- Etapa 1d: prueba de carga con 100 jugadores. El servidor cumple con margen (tick p99 < 4 ms); el ancho de banda por cliente no cumple (350 KB/s con todos a la vista, 56 KB/s repartidos). Pendiente optimizar.
+
 ## 2026-12-21
 - Etapa 1b: servidor autoritativo y 2 clientes con FishNet 4.7.5 y predicción; movimiento determinista en la biblioteca de reglas. Probada por rama con red simulada mala.
 - Etapa 1a: gravedad radial, origen flotante y personaje en primera persona sobre un planeta icosfera de prueba. 40 tests de reglas y 3 tests PlayMode. Probada por rama en Unity.

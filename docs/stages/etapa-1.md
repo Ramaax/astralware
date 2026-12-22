@@ -145,7 +145,7 @@ El pico de 25 cm de FishNet ocurrió una vez entre los 50 y 55 s en un cliente y
 se vigila en 1d.
 
 ## 1d: prueba de carga (FishNet)
-Estado: código listo, pendiente de medir en el PC de rama.
+Estado: medida el 2026-12-22. **El servidor cumple con margen; el ancho de banda no cumple.** Falta optimizar la replicación (1d-bis).
 
 - **Jugadores simulados en el servidor**: `-serverbots N` crea N jugadores sin dueño que mueve un bot en el propio servidor
   (mismo motor y misma replicación que un jugador real). `-spread` los reparte por todo el planeta; sin él quedan
@@ -154,3 +154,33 @@ Estado: código listo, pendiente de medir en el PC de rama.
   defecto, `-aoi M` para cambiarla, `-aoi 0` sin límite). Cada cliente solo recibe los jugadores cercanos.
 - **Escenarios**: (A) todos a la vista, sin área de interés; (B) repartidos por el planeta, con área de interés de 200 m.
   En ambos: tantos clientes reales sin ventana como aguante el PC (objetivo ≥ 20) + jugadores del servidor hasta 100.
+
+### Resultados (PC de rama: Ryzen 5 5600, 6 núcleos, 32 GB; todo en la misma PC, con otros programas abiertos; red simulada 50 ms por sentido y 2 % de pérdida)
+
+| | A: todos a la vista | B: repartidos, área de interés 200 m | C: servidor solo | Umbral |
+|---|---|---|---|---|
+| Jugadores | 80 del servidor + 16 clientes reales* | 80 + 20 | 100 + 0 | 100 |
+| Tick medio / p99 / máx | 1,85 / 3,95 / 69,7 ms | 1,35 / 2,57 / 23,7 ms | 0,91 / 1,21 / 11,5 ms | ≤ 10 / ≤ 25 ms ✅ |
+| CPU del servidor (un núcleo) | 25 % | 14 % | 10 % | |
+| Memoria del servidor | 228 MB | 222 MB | 219 MB | |
+| Bajada por cliente | **350 KB/s** | **56 KB/s** (34–68) | | ≤ 25 / ≤ 8 KB/s ❌ |
+| Corrección propia: media del p99 / máx | 0,003 cm / **29,7 cm** | 0,003 cm / **15 cm** | | < 10 cm ⚠️ |
+| RTT medio | 164 ms | 152 ms | | |
+
+\* En A entraron 16 clientes en vez de 20: la sesión cortó al quedar menos de 2 GB de memoria comprometible en Windows.
+En una primera corrida de A la CPU de la PC llegó al 100 % y hubo correcciones de hasta 2,7 m; la tabla usa la repetición.
+El tick no crece con el tiempo (tramos de 5 s estables).
+
+Conclusiones:
+- **CPU del servidor**: muy por debajo del presupuesto (33 ms por tick). No es el cuello de botella.
+- **Ancho de banda**: ~3,7 KB/s por cada jugador visible (estado completo de predicción a 30 Hz para todos). Con 100
+  clientes reales a la vista serían ~35 MB/s de subida del servidor (extrapolado, no medido). Hay que reducirlo ~15 veces.
+- **Correcciones de 15–30 cm**: aisladas (6 de 16 clientes en A, 1 de 20 en B, en ~2 min), también sin CPU saturada.
+  Causa sin identificar.
+- **Límites de la prueba**: no son 100 conexiones reales; el tick medido no incluye el armado y envío de paquetes que
+  FishNet hace después de `OnPostTick` (la CPU del proceso lo refleja mejor); la línea "subida total" del servidor
+  mide en realidad lo recibido.
+
+### 1d-bis: siguiente paso
+Reducir lo que se envía de los demás jugadores (frecuencia y tamaño del estado de los no propios), corregir las
+métricas de envío del servidor, investigar las correcciones de 15–30 cm y repetir A y B.
