@@ -1,6 +1,6 @@
 # Etapa 2: planeta rocoso
 
-Estado: en curso. Falta la verificación en Unity y la aprobación de rama.
+Estado: verificada en Unity (13 de 13 tests PlayMode). Falta la aprobación de rama.
 
 ## Alcance
 - Terreno de familia rocosa (tipo Marte, GDD §4) generado a partir de una semilla: llanuras, crestas y cráteres. Sin cuevas.
