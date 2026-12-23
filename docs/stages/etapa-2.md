@@ -1,6 +1,7 @@
 # Etapa 2: planeta rocoso
 
-Estado: verificada en Unity (13 de 13 tests PlayMode). Falta la aprobación de rama.
+Estado: **aprobada por rama el 2026-12-23** ("el planeta me gusta como está"). 13 de 13 tests PlayMode.
+Los valores de prueba de abajo siguen pendientes como diseño definitivo.
 
 ## Alcance
 - Terreno de familia rocosa (tipo Marte, GDD §4) generado a partir de una semilla: llanuras, crestas y cráteres. Sin cuevas.
@@ -41,7 +42,7 @@ Se cambian en el inspector: `RockyPlanetBody` (planeta) y `PlanetSky` (día).
 | Correr por el terreno sin hundirse ni despegarse | cumple: 120 s corriendo, entre 0,00 y 0,08 m del suelo, 0 pasos en el aire |
 | Yacimientos visibles y sólidos | cumple: a la vista a 25 m y no se atraviesan |
 | Día y noche configurable | cumple: la luz sigue al reloj y de noche no queda sol |
-| Aspecto aprobado por rama | pendiente |
+| Aspecto aprobado por rama | aprobado |
 
 ### Medición en red (23/12/2026, PC de rama, 20 bots del servidor + 2 clientes, 50 ms por sentido y 2 % de pérdida)
 | Medida | Resultado | Umbral de la etapa 1 |
