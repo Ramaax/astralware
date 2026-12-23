@@ -49,17 +49,20 @@ namespace Astralware.Core.Data
                 Read("resources.json"),
                 Read("suits.json"),
                 Read("storage.json"),
-                Read("character.json"));
+                Read("character.json"),
+                Read("ships.json"));
         }
 
         /// <summary>Carga a partir del contenido JSON de cada archivo.</summary>
-        public static BalanceData Load(string universeJson, string resourcesJson, string suitsJson, string storageJson, string characterJson)
+        public static BalanceData Load(string universeJson, string resourcesJson, string suitsJson, string storageJson, string characterJson,
+            string shipsJson)
         {
             var universe = Parse<UniverseData>(universeJson, "universe.json");
             var resources = Parse<ResourcesData>(resourcesJson, "resources.json");
             var suits = Parse<SuitsData>(suitsJson, "suits.json");
             var storage = Parse<StorageData>(storageJson, "storage.json");
             var character = Parse<CharacterData>(characterJson, "character.json");
+            var ships = Parse<ShipsData>(shipsJson, "ships.json");
 
             ValidateStatusKeys(universe, "universe.json", new[]
             {
@@ -92,10 +95,14 @@ namespace Astralware.Core.Data
             ValidatePendingIsNull(character, "character.json", "miningIntervalSeconds", character.MiningIntervalSeconds);
             ValidatePendingIsNull(character, "character.json", "miningUnitsPerInterval", character.MiningUnitsPerInterval);
 
+            ValidateStatusKeys(ships, "ships.json", new[] { "maxOccupants", "basicCruiseSpeed", "destroyImpactSpeed" });
+            ValidatePendingIsNull(ships, "ships.json", "basicCruiseSpeed", ships.BasicCruiseSpeed);
+            ValidatePendingIsNull(ships, "ships.json", "destroyImpactSpeed", ships.DestroyImpactSpeed);
+
             ValidateTiers(resources.Tiers.Select(t => t.Tier), 4, "resources.json");
             ValidateTiers(suits.Tiers.Select(t => t.Tier), 10, "suits.json");
 
-            return new BalanceData(universe, resources, suits, storage, character);
+            return new BalanceData(universe, resources, suits, storage, character, ships);
         }
 
         private static T Parse<T>(string json, string file) where T : class

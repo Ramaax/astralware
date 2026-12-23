@@ -1,0 +1,16 @@
+{
+  "source": "GDD §4, §12, §13",
+  "status": {
+    "maxOccupants": "confirmed",
+    "basicCruiseSpeed": "pending",
+    "destroyImpactSpeed": "pending"
+  },
+  "notes": [
+    "maxOccupants: todas las naves llevan hasta cuatro ocupantes (§12).",
+    "basicCruiseSpeed: velocidad normal de la nave básica, sin combustible (m/s). El GDD no da valor; la referencia de rama dice \"baja - media\".",
+    "destroyImpactSpeed: el GDD confirma que un choque fuerte destruye la nave y mata a los ocupantes (§4), sin valor (m/s contra la superficie)."
+  ],
+  "maxOccupants": 4,
+  "basicCruiseSpeed": null,
+  "destroyImpactSpeed": null
+}

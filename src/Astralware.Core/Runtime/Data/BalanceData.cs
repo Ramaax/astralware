@@ -24,14 +24,19 @@ namespace Astralware.Core.Data
         /// <summary>character.json</summary>
         public CharacterData Character { get; }
 
+        /// <summary>ships.json</summary>
+        public ShipsData Ships { get; }
+
         /// <summary>Crea el conjunto de datos.</summary>
-        public BalanceData(UniverseData universe, ResourcesData resources, SuitsData suits, StorageData storage, CharacterData character)
+        public BalanceData(UniverseData universe, ResourcesData resources, SuitsData suits, StorageData storage, CharacterData character,
+            ShipsData ships)
         {
             Universe = universe;
             Resources = resources;
             Suits = suits;
             Storage = storage;
             Character = character;
+            Ships = ships;
         }
     }
 
@@ -167,6 +172,19 @@ namespace Astralware.Core.Data
 
         /// <summary>Unidades por entrega. Pendiente.</summary>
         public int? MiningUnitsPerInterval { get; set; }
+    }
+
+    /// <summary>Naves (GDD §4, §12, §13).</summary>
+    public sealed class ShipsData : DataFile
+    {
+        /// <summary>Ocupantes como máximo, contando al piloto.</summary>
+        public int MaxOccupants { get; set; }
+
+        /// <summary>Velocidad normal de la nave básica, m/s. Pendiente.</summary>
+        public double? BasicCruiseSpeed { get; set; }
+
+        /// <summary>Velocidad de choque que destruye la nave, m/s. Pendiente.</summary>
+        public double? DestroyImpactSpeed { get; set; }
     }
 
     /// <summary>Almacenamiento (GDD §8).</summary>
