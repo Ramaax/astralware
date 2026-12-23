@@ -75,18 +75,20 @@ namespace Astralware.Core.Movement
             }
 
             var grounded = false;
+            var landingSpeed = 0.0;
             if (vertical <= RisingThreshold
                 && world.TryGetGroundOffset(position, newUp, out var offset)
                 && offset >= -snap)
             {
                 position += newUp * offset;
+                landingSpeed = state.Grounded ? 0 : Math.Max(0, -vertical);
                 vertical = 0;
                 grounded = true;
             }
 
             var newForward = TangentOr(forward, newUp, forward);
             var newHorizontal = Vector3d.ProjectOnPlane(horizontal, newUp);
-            return new MotorState(position, newForward, newHorizontal, vertical, grounded, crouching);
+            return new MotorState(position, newForward, newHorizontal, vertical, grounded, crouching, landingSpeed);
         }
 
         /// <summary>Una dirección tangente cualquiera para la vertical <paramref name="up"/>.</summary>

@@ -1,7 +1,14 @@
 #nullable enable
 
+using System;
+using System.Collections.Generic;
+using Astralware.Core.Characters;
 using Astralware.Core.Mathematics;
+using Astralware.Core.Mining;
 using Astralware.Core.Movement;
+using Astralware.Core.Planets;
+using Astralware.Core.Time;
+using Astralware.Game.Survival;
 using UnityEngine;
 
 namespace Astralware.Game.Prototype
@@ -10,10 +17,11 @@ namespace Astralware.Game.Prototype
     /// Personaje en primera persona sobre un planeta esférico, sin red (prueba 1a).
     /// La simulación la hace <see cref="PlanetaryMotor"/> (biblioteca de reglas), la misma que usa el servidor
     /// en la prueba 1b; aquí corre en FixedUpdate y la imagen se interpola entre pasos.
-    /// La entrada llega por <see cref="SetInput"/>.
+    /// La entrada llega por <see cref="SetInput"/>. Si la escena tiene <see cref="SurvivalWorld"/>, también tiene integridad,
+    /// daño por caída y minería manual, con las mismas reglas que aplica el servidor en red.
     /// </summary>
     [RequireComponent(typeof(CapsuleCollider))]
-    public sealed class PlanetaryCharacter : MonoBehaviour
+    public sealed class PlanetaryCharacter : MonoBehaviour, ISurvivalView
     {
         [SerializeField] private Planet? planet;
         [SerializeField] private Transform? cameraPivot;
@@ -30,6 +38,12 @@ namespace Astralware.Game.Prototype
         private bool _run;
         private bool _crouch;
         private bool _jumpRequested;
+        private bool _mining;
+        private SurvivalWorld? _survival;
+        private CharacterMovement? _movement;
+        private CharacterAuthority? _authority;
+        private StepClock? _clock;
+        private MotorState _spawn;
 
         /// <summary>Si está apoyado en el suelo.</summary>
         public bool IsGrounded => _current.Grounded;
@@ -39,6 +53,38 @@ namespace Astralware.Game.Prototype
 
         /// <summary>Planeta sobre el que se mueve.</summary>
         public Planet? Planet => planet;
+
+        /// <summary>Reglas de supervivencia, o null si la escena no las usa.</summary>
+        public CharacterAuthority? Authority => _authority;
+
+        /// <inheritdoc />
+        public int Integrity => _authority?.Integrity ?? 0;
+
+        /// <inheritdoc />
+        public int MaxIntegrity => _survival != null ? _survival.Settings.MaxIntegrity : 0;
+
+        /// <inheritdoc />
+        public CharacterCondition Condition => _authority?.Condition ?? CharacterCondition.Active;
+
+        /// <inheritdoc />
+        public float DownedSeconds => (float)(_authority?.DownedRemaining.TotalSeconds ?? 0);
+
+        /// <inheritdoc />
+        public IReadOnlyList<MaterialAmount> LoadItems => _authority?.Load.Items ?? Array.Empty<MaterialAmount>();
+
+        /// <inheritdoc />
+        public ResourceDeposit? FindTarget() => _movement == null || _survival == null || planet == null
+            ? null
+            : planet.Deposits?.FindDeposit(_movement.EyesOf(_current), CharacterInput.AimDirection(_current, Pitch), _survival.Settings.MiningReach);
+
+        // La cámara gira al revés: su inclinación positiva mira hacia abajo.
+        private double Pitch => -_pitch * Mathf.Deg2Rad;
+
+        /// <summary>Usar la herramienta mientras sea verdadero.</summary>
+        public void SetMining(bool mining) => _mining = mining;
+
+        /// <summary>Morir estando herido.</summary>
+        public void GiveUp() => _authority?.GiveUp();
 
         /// <summary>Configura referencias (fábrica de escena y tests).</summary>
         public void Configure(Planet planetBody, Transform pivot)
@@ -72,6 +118,19 @@ namespace Astralware.Game.Prototype
             _current = MotorState.At(local, transform.forward.ToDouble());
             _previous = _current;
             _look = _current.Forward;
+            _spawn = _current;
+            _survival = FindAnyObjectByType<SurvivalWorld>();
+            if (_survival != null)
+            {
+                _clock = new StepClock();
+                _movement = new CharacterMovement(_settings, _survival.Settings.CrawlSpeed);
+                _authority = new CharacterAuthority(_survival.Settings, _movement, _clock);
+                if (TryGetComponent<SurvivalHud>(out var hud))
+                {
+                    hud.View = this;
+                }
+            }
+
             _started = true;
         }
 
@@ -84,7 +143,22 @@ namespace Astralware.Game.Prototype
 
             var input = new MotorInput(_move.x, _move.y, _look, _run, _crouch, _jumpRequested);
             _previous = _current;
-            _current = PlanetaryMotor.Step(_current, input, _settings, _world, Time.fixedDeltaTime);
+            if (_authority == null)
+            {
+                _current = PlanetaryMotor.Step(_current, input, _settings, _world, Time.fixedDeltaTime);
+            }
+            else
+            {
+                _clock!.UtcNow += TimeSpan.FromSeconds(Time.fixedDeltaTime);
+                _current = _authority.Step(_current, new CharacterInput(input, Pitch, _mining), _world, planet!.Deposits, Time.fixedDeltaTime);
+                if (_survival!.CanRespawn(_authority))
+                {
+                    _authority.Respawn();
+                    _current = _spawn;
+                    _previous = _spawn;
+                }
+            }
+
             _jumpRequested = false;
 
             // La posición de la escena sigue a la simulación aunque no haya un Update entre dos pasos.
@@ -106,8 +180,7 @@ namespace Astralware.Game.Prototype
 
             if (cameraPivot != null)
             {
-                var height = _current.Crouching ? _settings.CrouchHeight : _settings.StandingHeight;
-                cameraPivot.localPosition = new Vector3(0f, (float)height - 0.15f, 0f);
+                cameraPivot.localPosition = new Vector3(0f, (float)_settings.EyeHeight(_current.Crouching), 0f);
             }
         }
 
@@ -144,5 +217,11 @@ namespace Astralware.Game.Prototype
         private Vector3 ScenePosition(Vector3d local) => planet!.transform.position + local.ToUnity();
 
         private static Vector3d Lerp(Vector3d a, Vector3d b, double t) => a + (b - a) * t;
+
+        /// <summary>Reloj que avanza con los pasos de simulación.</summary>
+        private sealed class StepClock : IServerClock
+        {
+            public DateTimeOffset UtcNow { get; set; } = DateTimeOffset.UnixEpoch;
+        }
     }
 }

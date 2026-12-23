@@ -21,13 +21,17 @@ namespace Astralware.Core.Data
         /// <summary>storage.json</summary>
         public StorageData Storage { get; }
 
+        /// <summary>character.json</summary>
+        public CharacterData Character { get; }
+
         /// <summary>Crea el conjunto de datos.</summary>
-        public BalanceData(UniverseData universe, ResourcesData resources, SuitsData suits, StorageData storage)
+        public BalanceData(UniverseData universe, ResourcesData resources, SuitsData suits, StorageData storage, CharacterData character)
         {
             Universe = universe;
             Resources = resources;
             Suits = suits;
             Storage = storage;
+            Character = character;
         }
     }
 
@@ -138,6 +142,31 @@ namespace Astralware.Core.Data
 
         /// <summary>Filas del inventario personal.</summary>
         public int InventoryRows { get; set; }
+    }
+
+    /// <summary>Personaje y minería manual (GDD §4 y §6).</summary>
+    public sealed class CharacterData : DataFile
+    {
+        /// <summary>Segundos que dura el estado herido.</summary>
+        public int DownedSeconds { get; set; }
+
+        /// <summary>Velocidad arrastrándose herido, m/s. Pendiente.</summary>
+        public double? CrawlSpeed { get; set; }
+
+        /// <summary>Velocidad de impacto que no hace daño, m/s. Pendiente.</summary>
+        public double? FallSafeSpeed { get; set; }
+
+        /// <summary>HP por cada m/s por encima de la velocidad segura. Pendiente.</summary>
+        public double? FallDamagePerSpeed { get; set; }
+
+        /// <summary>Alcance de la herramienta desde los ojos, m. Pendiente.</summary>
+        public double? MiningReachMeters { get; set; }
+
+        /// <summary>Segundos de extracción por entrega. Pendiente.</summary>
+        public double? MiningIntervalSeconds { get; set; }
+
+        /// <summary>Unidades por entrega. Pendiente.</summary>
+        public int? MiningUnitsPerInterval { get; set; }
     }
 
     /// <summary>Almacenamiento (GDD §8).</summary>

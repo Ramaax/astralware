@@ -48,16 +48,18 @@ namespace Astralware.Core.Data
                 Read("universe.json"),
                 Read("resources.json"),
                 Read("suits.json"),
-                Read("storage.json"));
+                Read("storage.json"),
+                Read("character.json"));
         }
 
         /// <summary>Carga a partir del contenido JSON de cada archivo.</summary>
-        public static BalanceData Load(string universeJson, string resourcesJson, string suitsJson, string storageJson)
+        public static BalanceData Load(string universeJson, string resourcesJson, string suitsJson, string storageJson, string characterJson)
         {
             var universe = Parse<UniverseData>(universeJson, "universe.json");
             var resources = Parse<ResourcesData>(resourcesJson, "resources.json");
             var suits = Parse<SuitsData>(suitsJson, "suits.json");
             var storage = Parse<StorageData>(storageJson, "storage.json");
+            var character = Parse<CharacterData>(characterJson, "character.json");
 
             ValidateStatusKeys(universe, "universe.json", new[]
             {
@@ -78,10 +80,22 @@ namespace Astralware.Core.Data
                 "baseBoxColumns", "baseBoxRows", "quickbarSlots", "droppedItemLifetimeMinutes",
             });
 
+            ValidateStatusKeys(character, "character.json", new[]
+            {
+                "downedSeconds", "crawlSpeed", "fallSafeSpeed", "fallDamagePerSpeed",
+                "miningReachMeters", "miningIntervalSeconds", "miningUnitsPerInterval",
+            });
+            ValidatePendingIsNull(character, "character.json", "crawlSpeed", character.CrawlSpeed);
+            ValidatePendingIsNull(character, "character.json", "fallSafeSpeed", character.FallSafeSpeed);
+            ValidatePendingIsNull(character, "character.json", "fallDamagePerSpeed", character.FallDamagePerSpeed);
+            ValidatePendingIsNull(character, "character.json", "miningReachMeters", character.MiningReachMeters);
+            ValidatePendingIsNull(character, "character.json", "miningIntervalSeconds", character.MiningIntervalSeconds);
+            ValidatePendingIsNull(character, "character.json", "miningUnitsPerInterval", character.MiningUnitsPerInterval);
+
             ValidateTiers(resources.Tiers.Select(t => t.Tier), 4, "resources.json");
             ValidateTiers(suits.Tiers.Select(t => t.Tier), 10, "suits.json");
 
-            return new BalanceData(universe, resources, suits, storage);
+            return new BalanceData(universe, resources, suits, storage, character);
         }
 
         private static T Parse<T>(string json, string file) where T : class

@@ -154,7 +154,7 @@ namespace Astralware.Game.Net
             else if (_metrics != null)
             {
                 GUILayout.Label(_metrics.Summary.Length > 0 ? _metrics.Summary : "Midiendo…");
-                GUILayout.Label("WASD, ratón, Shift correr, Espacio saltar, Ctrl o C agacharse, Esc libera el cursor");
+                GUILayout.Label("WASD, ratón, Shift correr, Espacio saltar, Ctrl o C agacharse, clic izquierdo minar, Esc libera el cursor");
             }
 
             GUILayout.EndArea();

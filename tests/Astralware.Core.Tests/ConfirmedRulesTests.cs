@@ -47,6 +47,12 @@ public class ConfirmedRulesTests
     }
 
     [Fact]
+    public void El_estado_herido_dura_60_segundos_GDD_6()
+    {
+        Assert.Equal(60, _data.Character.DownedSeconds);
+    }
+
+    [Fact]
     public void Objetos_tirados_desaparecen_a_los_20_minutos_GDD_8()
     {
         Assert.Equal(20, _data.Storage.DroppedItemLifetimeMinutes);

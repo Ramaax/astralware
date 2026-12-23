@@ -7,7 +7,8 @@ namespace Astralware.Game.Prototype
 {
     /// <summary>
     /// Lee teclado y ratón con el Input System y alimenta al personaje.
-    /// WASD mover, ratón mirar, Shift correr, Ctrl o C agacharse, Espacio saltar, Esc liberar el cursor.
+    /// WASD mover, ratón mirar, Shift correr, Ctrl o C agacharse, Espacio saltar, Esc liberar el cursor,
+    /// clic izquierdo minar, K morir estando herido.
     /// </summary>
     [RequireComponent(typeof(PlanetaryCharacter))]
     public sealed class PlayerInputReader : MonoBehaviour
@@ -52,6 +53,11 @@ namespace Astralware.Game.Prototype
             var crouch = keyboard.leftCtrlKey.isPressed || keyboard.cKey.isPressed;
 
             _character.SetInput(move, look, keyboard.leftShiftKey.isPressed, crouch, keyboard.spaceKey.isPressed);
+            _character.SetMining(Cursor.lockState == CursorLockMode.Locked && mouse.leftButton.isPressed);
+            if (keyboard.kKey.wasPressedThisFrame)
+            {
+                _character.GiveUp();
+            }
         }
     }
 }
