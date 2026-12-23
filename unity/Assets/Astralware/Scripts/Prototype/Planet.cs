@@ -1,9 +1,6 @@
 #nullable enable
 
-<<<<<<< HEAD
 using Astralware.Core.Mining;
-=======
->>>>>>> origin/main
 using Astralware.Core.World;
 using UnityEngine;
 
@@ -18,12 +15,9 @@ namespace Astralware.Game.Prototype
         /// <summary>Gravedad en m/s². Es la misma en todos los planetas (GDD §4); la intensidad está pendiente.</summary>
         public abstract float Gravity { get; }
 
-<<<<<<< HEAD
         /// <summary>Yacimientos que se pueden minar, o null si el planeta no tiene.</summary>
         public virtual IMiningWorld? Deposits => null;
 
-=======
->>>>>>> origin/main
         /// <summary>Distancia del centro al suelo en una dirección local.</summary>
         public abstract float SurfaceRadiusAt(Vector3 direction);
 

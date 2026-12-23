@@ -53,7 +53,6 @@ namespace Astralware.Game.Prototype
 
         /// <summary>Planeta sobre el que se mueve.</summary>
         public Planet? Planet => planet;
-<<<<<<< HEAD
 
         /// <summary>Reglas de supervivencia, o null si la escena no las usa.</summary>
         public CharacterAuthority? Authority => _authority;
@@ -86,8 +85,6 @@ namespace Astralware.Game.Prototype
 
         /// <summary>Morir estando herido.</summary>
         public void GiveUp() => _authority?.GiveUp();
-=======
->>>>>>> origin/main
 
         /// <summary>Configura referencias (fábrica de escena y tests).</summary>
         public void Configure(Planet planetBody, Transform pivot)
