@@ -15,7 +15,7 @@ namespace Astralware.Game.Prototype
     [RequireComponent(typeof(CapsuleCollider))]
     public sealed class PlanetaryCharacter : MonoBehaviour
     {
-        [SerializeField] private PlanetBody? planet;
+        [SerializeField] private Planet? planet;
         [SerializeField] private Transform? cameraPivot;
         [SerializeField] private float lookSensitivity = 0.1f;
 
@@ -38,10 +38,10 @@ namespace Astralware.Game.Prototype
         public bool IsCrouching => _current.Crouching;
 
         /// <summary>Planeta sobre el que se mueve.</summary>
-        public PlanetBody? Planet => planet;
+        public Planet? Planet => planet;
 
         /// <summary>Configura referencias (fábrica de escena y tests).</summary>
-        public void Configure(PlanetBody planetBody, Transform pivot)
+        public void Configure(Planet planetBody, Transform pivot)
         {
             planet = planetBody;
             cameraPivot = pivot;

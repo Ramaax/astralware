@@ -14,5 +14,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Astralware/Scenes/Prueba1b_Red.unity
     guid: 25b4a53ad1f70e94fae57037cc628587
+  - enabled: 1
+    path: Assets/Astralware/Scenes/Etapa2_PlanetaRocoso.unity
+    guid: f693bc7db801bbe4786f665cda3aea47
+  - enabled: 1
+    path: Assets/Astralware/Scenes/Etapa2_PlanetaRocoso_Red.unity
+    guid: 2b2f19a82ce091f46a017a91e32b757c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

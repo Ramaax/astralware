@@ -106,7 +106,7 @@ namespace Astralware.Game.Net
         [SerializeField] private float lookSensitivity = 0.1f;
 
         private readonly MotorSettings _settings = new MotorSettings();
-        private PlanetBody? _planet;
+        private Planet? _planet;
         private UnityMotorWorld? _world;
         private MotorState _state;
         private readonly List<Snapshot> _snapshots = new List<Snapshot>(MaxSnapshots);
@@ -140,7 +140,7 @@ namespace Astralware.Game.Net
         /// <inheritdoc />
         public override void OnStartNetwork()
         {
-            _planet = FindAnyObjectByType<PlanetBody>();
+            _planet = FindAnyObjectByType<Planet>();
             if (_planet == null)
             {
                 Debug.LogError("[1b] No hay planeta en la escena");

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-23
+- Etapa 2: planeta rocoso generado por semilla (terreno, 40 yacimientos T1 y ciclo de día y noche), con escena de un jugador y en red. Ver `docs/stages/etapa-2.md`.
+- El personaje baja pendientes de hasta 45° sin despegarse del suelo.
+- Generar la icosfera de nivel 7 pasa de ~2 s a ~0,05 s, con la misma malla.
+
 ## 2026-12-22
 - Traje T1: modelo low-poly según la referencia de rama, esqueleto y 18 animaciones; reemplaza a la cápsula en el jugador en red. Ver `docs/stages/traje-t1.md`.
 - Etapa 1 cerrada. 1d-bis: los demás jugadores se envían como instantáneas compactas interpoladas (17,7 KB/s por cliente con 100 a la vista, 4,2 KB/s repartidos). Pendiente: correcciones raras de ~25 cm.
