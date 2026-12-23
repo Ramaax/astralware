@@ -133,22 +133,9 @@ namespace Astralware.Game.Editor
             var networkObject = root.AddComponent<NetworkObject>();
             var player = root.AddComponent<NetworkedPlayer>();
 
-            // Gráfico: lo suaviza FishNet entre ticks. Dentro, el cuerpo visible para los demás jugadores.
+            // Gráfico: lo suaviza FishNet entre ticks. Dentro va el traje, que pone SuitBuilder.
             var visual = new GameObject("Gráfico").transform;
             visual.SetParent(root.transform, false);
-            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            body.name = "Cuerpo";
-            Object.DestroyImmediate(body.GetComponent<Collider>());
-            body.transform.SetParent(visual, false);
-            body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-            body.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
-            var nose = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            nose.name = "Frente";
-            Object.DestroyImmediate(nose.GetComponent<Collider>());
-            nose.transform.SetParent(body.transform, false);
-            nose.transform.localPosition = new Vector3(0f, 0.6f, 0.45f);
-            nose.transform.localScale = new Vector3(0.4f, 0.15f, 0.3f);
-
             var objectSo = new SerializedObject(networkObject);
             objectSo.FindProperty("_enablePrediction").boolValue = true;
             objectSo.FindProperty("_predictionType").enumValueIndex = 0; // Other: no usa Rigidbody.
@@ -163,8 +150,10 @@ namespace Astralware.Game.Editor
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
             Object.DestroyImmediate(root);
+            SuitBuilder.ApplyToPlayerPrefab();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+            prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPath);
             return prefab.GetComponent<NetworkObject>();
         }
 
