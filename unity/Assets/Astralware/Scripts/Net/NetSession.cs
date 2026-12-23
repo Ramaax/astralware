@@ -128,7 +128,7 @@ namespace Astralware.Game.Net
         private void OnGUI()
         {
             GUILayout.BeginArea(new Rect(10, 10, 520, 260), GUI.skin.box);
-            GUILayout.Label("Astralware: prueba técnica 1b (FishNet)");
+            GUILayout.Label("Astralware: prueba en red (FishNet)");
             if (!_chosen && _network != null && !_network.IsServerStarted && !_network.IsClientStarted)
             {
                 GUILayout.BeginHorizontal();

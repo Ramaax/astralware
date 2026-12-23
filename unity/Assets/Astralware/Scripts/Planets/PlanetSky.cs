@@ -19,19 +19,25 @@ namespace Astralware.Game.Planets
     {
         private const int StarCount = 1200;
 
+        // Por debajo de esta altura sobre el suelo el cielo no se aclara ni se oscurece: cubre a pie y saltando.
+        private const float GroundLayer = 50f;
+
         [Tooltip("Duración de un día completo en minutos. Valor de prueba: está pendiente en el GDD (§4).")]
         [Min(0.1f)]
         [SerializeField] private float dayMinutes = 10f;
 
         [Tooltip("Altura a la que el cielo ya se ve como espacio, en metros. Valor de prueba.")]
-        [Min(1f)]
+        [Min(GroundLayer + 1f)]
         [SerializeField] private float skyHeight = 400f;
 
         [SerializeField] private Color dayColor = new Color(0.79f, 0.55f, 0.39f);
         [SerializeField] private Color nightColor = new Color(0.02f, 0.015f, 0.03f);
         [SerializeField] private Color dayAmbient = new Color(0.46f, 0.37f, 0.33f);
-        [SerializeField] private Color nightAmbient = new Color(0.10f, 0.11f, 0.17f);
+        [SerializeField] private Color nightAmbient = new Color(0.17f, 0.18f, 0.27f);
         [SerializeField] private float sunIntensity = 1.6f;
+
+        [Tooltip("Luz tenue de las estrellas, para que de noche se distinga el terreno.")]
+        [SerializeField] private float starlightIntensity = 0.35f;
 
         [SerializeField] private Planet? planet;
         [SerializeField] private Light? sun;
@@ -39,6 +45,7 @@ namespace Astralware.Game.Planets
 
         private readonly Camera[] _cameras = new Camera[8];
         private DayNightCycle? _cycle;
+        private Light? _starlight;
         private Transform? _dome;
         private Material? _starMaterial;
         private Material? _sunMaterial;
@@ -95,18 +102,39 @@ namespace Astralware.Game.Planets
             var viewer = _cameras[0];
             var position = viewer.transform.position;
             var height = SunHeightAt(position);
-            var space = Mathf.Clamp01((Vector3.Distance(position, planet.transform.position) - planet.Radius) / skyHeight);
+            var space = Mathf.InverseLerp(GroundLayer, skyHeight, planet.AltitudeAt(position));
             var daylight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.2f, 0.25f, height));
             var skyColor = Color.Lerp(nightColor, dayColor, daylight * (1f - space));
 
             // Con el sol bajo el horizonte no puede llegar luz directa atravesando el planeta.
             var direct = Mathf.InverseLerp(-0.08f, 0.08f, height);
             sun.intensity = sunIntensity * Mathf.Max(direct, space);
+            UpdateStarlight(planet.UpAt(position), (1f - daylight) * (1f - space));
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = Color.Lerp(nightAmbient, dayAmbient, daylight);
             viewer.clearFlags = CameraClearFlags.SolidColor;
             viewer.backgroundColor = skyColor;
-            UpdateDome(viewer, toSun, skyColor, Mathf.Max(1f - daylight, space));
+
+            // Las estrellas salen después de la puesta del sol.
+            var stars = 1f - Mathf.InverseLerp(-0.3f, -0.05f, height);
+            UpdateDome(viewer, toSun, skyColor, Mathf.Max(stars, space));
+        }
+
+        private void UpdateStarlight(Vector3 up, float strength)
+        {
+            if (_starlight == null)
+            {
+                _starlight = new GameObject("Luz de las estrellas").AddComponent<Light>();
+                _starlight.transform.SetParent(transform, false);
+                _starlight.type = LightType.Directional;
+                _starlight.color = new Color(0.62f, 0.7f, 1f);
+                _starlight.shadows = LightShadows.None;
+            }
+
+            // Viene de arriba y de costado: si cayera a plomo, las caras del terreno se verían todas iguales.
+            _starlight.enabled = strength > 0f;
+            _starlight.intensity = starlightIntensity * strength;
+            _starlight.transform.rotation = Quaternion.LookRotation(-(up + Vector3.forward * 0.8f).normalized, Vector3.forward);
         }
 
         private void UpdateDome(Camera viewer, Vector3 toSun, Color skyColor, float starVisibility)

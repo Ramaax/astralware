@@ -36,9 +36,21 @@ Se cambian en el inspector: `RockyPlanetBody` (planeta) y `PlanetSky` (día).
 ## Verificación
 | Criterio | Resultado |
 |---|---|
-| Misma semilla, mismo planeta | cumple en .NET sobre Linux; falta Unity en Windows y servidor frente a clientes |
-| Colisiones coherentes con el terreno | pendiente |
-| Correr por el terreno sin hundirse ni despegarse | cumple en los tests de reglas; pendiente en Unity |
-| Yacimientos visibles y sólidos | pendiente |
-| Día y noche configurable | cumple en los tests de reglas; pendiente en Unity |
+| Misma semilla, mismo planeta | cumple: la misma huella en .NET sobre Linux, en Unity sobre Windows, en el servidor y en 2 clientes |
+| Colisiones coherentes con el terreno | cumple: 2.000 rayos contra las mallas coinciden con el terreno a menos de 2 cm |
+| Correr por el terreno sin hundirse ni despegarse | cumple: 120 s corriendo, entre 0,00 y 0,08 m del suelo, 0 pasos en el aire |
+| Yacimientos visibles y sólidos | cumple: a la vista a 25 m y no se atraviesan |
+| Día y noche configurable | la primera corrida dejaba algo de sol de noche en terreno elevado; corregido, falta repetir el test |
 | Aspecto aprobado por rama | pendiente |
+
+### Medición en red (23/12/2026, PC de rama, 20 bots del servidor + 2 clientes, 50 ms por sentido y 2 % de pérdida)
+| Medida | Resultado | Umbral de la etapa 1 |
+|---|---|---|
+| Corrección propia tras aparecer: p99 / máx | 0,004 / 0,01 cm | < 10 cm |
+| Bajada por cliente | 4,8 y 5,0 KB/s | ≤ 8 KB/s |
+| Tick del servidor: media / p99 / máx | 0,28 / 0,41 / 14,9 ms | ≤ 10 / ≤ 25 ms |
+| Generar el planeta + mallas al arrancar | ~440 + ~330 ms | sin umbral |
+
+## Límites conocidos
+- El cielo de día es de un color liso; la atmósfera llega con la nave (etapa 4).
+- La prueba en red fue con 22 jugadores en una sola PC, no con 100.
