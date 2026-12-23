@@ -16,6 +16,9 @@ namespace Astralware.Game.Survival
         /// <summary>Altura de la punta de la rampa sobre el suelo de su base, en metros.</summary>
         public const float RampHeight = 30f;
 
+        /// <summary>Nombre del objeto de la rampa.</summary>
+        public const string RampName = "Rampa de prueba";
+
         private const float RampAngle = 35f;
         private const float RampWidth = 4f;
         private const float RampThickness = 1f;
@@ -55,7 +58,7 @@ namespace Astralware.Game.Survival
             // El borde de abajo queda enterrado para que no haya escalón.
             const float buried = 3f;
             var ramp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            ramp.name = "Rampa de prueba";
+            ramp.name = RampName;
             ramp.transform.SetParent(planet.transform, false);
             ramp.transform.localScale = new Vector3(RampWidth, RampThickness, length + buried);
             ramp.transform.localRotation = rotation;
@@ -67,5 +70,29 @@ namespace Astralware.Game.Survival
 
             return ramp.transform;
         }
+
+        /// <summary>
+        /// Recorrido para subirla (tests y bot): un punto en el suelo delante del pie, el pie y la punta. Sin el primero se llega
+        /// de costado y se choca con el lateral.
+        /// </summary>
+        public static Vector3[] RampRoute(Transform ramp)
+        {
+            var foot = ramp.TransformPoint(new Vector3(0f, 0.5f, -0.4f));
+            var up = (foot - ramp.parent.position).normalized;
+            return new[]
+            {
+                foot - Vector3.ProjectOnPlane(ramp.forward, up).normalized * 7f,
+                foot,
+                ramp.TransformPoint(new Vector3(0f, 0.5f, 0.5f)),
+            };
+        }
+
+        /// <summary>Si está a menos de 1,5 m de un punto, sin contar la altura.</summary>
+        public static bool HasReached(Transform walker, Vector3 target) =>
+            Vector3.ProjectOnPlane(target - walker.position, walker.up).magnitude < 1.5f;
+
+        /// <summary>Grados que hay que girar para mirar hacia un punto.</summary>
+        public static float TurnTowards(Transform walker, Vector3 target) =>
+            Vector3.SignedAngle(walker.forward, Vector3.ProjectOnPlane(target - walker.position, walker.up), walker.up);
     }
 }

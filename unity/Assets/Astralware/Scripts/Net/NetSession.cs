@@ -13,6 +13,7 @@ namespace Astralware.Game.Net
     /// <item><c>-server</c>: servidor dedicado (con <c>-batchmode -nographics</c> queda sin ventana).</item>
     /// <item><c>-client</c>: cliente; <c>-address</c> (por defecto 127.0.0.1) y <c>-port</c> (por defecto 7770).</item>
     /// <item><c>-bot</c>: el jugador lo mueve un bot (pruebas automáticas); <c>-seed N</c> lo hace distinto.</item>
+    /// <item><c>-survivalbot</c>: el jugador lo mueve un bot que mina, se tira de la rampa, muere y reaparece (etapa 3).</item>
     /// <item><c>-lat MS</c> y <c>-loss F</c>: latencia simulada por sentido y pérdida (0,02 = 2 %). Solo en builds de desarrollo.</item>
     /// <item><c>-duration S</c>: cierra tras S segundos y escribe el resumen de mediciones.</item>
     /// <item><c>-serverbots N</c>: el servidor crea N jugadores simulados (prueba de carga 1d).</item>
@@ -37,11 +38,16 @@ namespace Astralware.Game.Net
         private bool _chosen;
 
         /// <summary>Crea la fuente de entrada del jugador local según la línea de comandos.</summary>
-        public static IPlayerIntent CreateIntentForLocalPlayer(int ownerId)
+        public static IPlayerIntent CreateIntentForLocalPlayer(NetworkedPlayer player)
         {
+            if (HasArg("-survivalbot"))
+            {
+                return new SurvivalBotIntent(player);
+            }
+
             if (HasArg("-bot"))
             {
-                var seed = TryGetArg("-seed", out var s) && int.TryParse(s, out var parsed) ? parsed : ownerId;
+                var seed = TryGetArg("-seed", out var s) && int.TryParse(s, out var parsed) ? parsed : player.OwnerId;
                 return new BotIntent(seed);
             }
 

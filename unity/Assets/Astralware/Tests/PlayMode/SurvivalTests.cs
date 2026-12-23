@@ -71,32 +71,27 @@ namespace Astralware.Game.Tests
         {
             yield return new WaitForSeconds(0.5f);
             var planet = _world!.Planet;
-            var ramp = GameObject.Find("Rampa de prueba").transform;
-            var top = ramp.TransformPoint(new Vector3(0f, 0.5f, 0.5f));
-
-            // De la base a la punta: gira hacia la rampa y sube.
-            var start = ramp.TransformPoint(new Vector3(0f, 0.5f, -0.4f));
-            for (var i = 0; i < 600 && Vector3.Distance(Player.transform.position, start) > 1f; i++)
+            var route = SurvivalTestWorld.RampRoute(GameObject.Find(SurvivalTestWorld.RampName).transform);
+            foreach (var point in route)
             {
-                WalkTowards(start);
-                yield return new WaitForFixedUpdate();
+                for (var i = 0; i < 1200 && !SurvivalTestWorld.HasReached(Player.transform, point); i++)
+                {
+                    // La sensibilidad por defecto es 0,1: 10 unidades = 1 grado.
+                    var turn = SurvivalTestWorld.TurnTowards(Player.transform, point) * 10f;
+                    Player.SetInput(Vector2.up, new Vector2(turn, 0f), false, false, false);
+                    yield return new WaitForFixedUpdate();
+                }
+
+                Assert.That(SurvivalTestWorld.HasReached(Player.transform, point), Is.True, $"No llegó a {point}");
+                Assert.That(Player.Integrity, Is.EqualTo(100), "Subir no debería hacer daño");
             }
 
+            // Sigue derecho y cae.
             var highest = 0f;
-            for (var i = 0; i < 900 && Player.Condition == CharacterCondition.Active; i++)
+            for (var i = 0; i < 600 && Player.Condition == CharacterCondition.Active; i++)
             {
-                // Al pasar la punta sigue derecho y cae.
-                if (Vector3.Distance(Player.transform.position, top) > 1.5f && highest < SurvivalTestWorld.RampHeight * 0.9f)
-                {
-                    WalkTowards(top);
-                }
-
+                Player.SetInput(Vector2.up, Vector2.zero, false, false, false);
                 highest = Mathf.Max(highest, planet.AltitudeAt(Player.transform.position));
-                if (Player.IsGrounded && highest < SurvivalTestWorld.RampHeight * 0.5f)
-                {
-                    Assert.That(Player.Integrity, Is.EqualTo(100), "Subir no debería hacer daño");
-                }
-
                 yield return new WaitForFixedUpdate();
             }
 
@@ -110,16 +105,6 @@ namespace Astralware.Game.Tests
             yield return new WaitForSeconds(4f);
             Assert.That(Player.Condition, Is.EqualTo(CharacterCondition.Active));
             Assert.That(Player.Integrity, Is.EqualTo(100));
-        }
-
-        private void WalkTowards(Vector3 target)
-        {
-            var player = Player.transform;
-            var direction = Vector3.ProjectOnPlane(target - player.position, player.up);
-
-            // La sensibilidad por defecto es 0,1: 10 unidades = 1 grado.
-            var turn = Vector3.SignedAngle(player.forward, direction, player.up) * 10f;
-            Player.SetInput(Vector2.up, new Vector2(turn, 0f), false, false, false);
         }
     }
 }

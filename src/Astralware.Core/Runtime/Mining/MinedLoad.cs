@@ -66,6 +66,21 @@ namespace Astralware.Core.Mining
             }
         }
 
+        /// <summary>Unidades entre todos los materiales.</summary>
+        public int TotalUnits
+        {
+            get
+            {
+                var total = 0;
+                foreach (var item in _items)
+                {
+                    total += item.Units;
+                }
+
+                return total;
+            }
+        }
+
         /// <summary>Unidades de un material.</summary>
         public int UnitsOf(string material)
         {

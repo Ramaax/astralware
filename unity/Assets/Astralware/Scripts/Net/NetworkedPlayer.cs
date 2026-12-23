@@ -259,7 +259,7 @@ namespace Astralware.Game.Net
                 }
             }
 
-            _intent ??= NetSession.CreateIntentForLocalPlayer(OwnerId);
+            _intent ??= NetSession.CreateIntentForLocalPlayer(this);
             if (!Application.isBatchMode)
             {
                 var cameraGo = new GameObject("Cámara del jugador");
@@ -599,7 +599,13 @@ namespace Astralware.Game.Net
             var before = _state.Position;
             if (_authority != null)
             {
+                var conditionBefore = _authority.Condition;
+                var loadBefore = _authority.Load.TotalUnits;
                 _state = _authority.Step(_state, new CharacterInput(input, rd.Pitch, rd.Mine), _world, _planet!.Deposits, TimeManager.TickDelta, inputReceived);
+                if (Owner.IsValid && _authority.Condition != conditionBefore)
+                {
+                    Debug.Log($"[3] Servidor: jugador {OwnerId} pasa a {_authority.Condition}, integridad {_authority.Integrity}, material {loadBefore}");
+                }
             }
             else if (_movement != null)
             {
