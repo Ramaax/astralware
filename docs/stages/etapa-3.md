@@ -1,6 +1,7 @@
 # Etapa 3: personaje, daño por caída y minería manual
 
-Estado: **funciona en Unity, con y sin red; falta la aprobación de rama.**
+Estado: **aprobada por rama el 2026-12-23** ("perfecto, funciona todo bien"). 15 de 15 tests PlayMode.
+Los valores de prueba de abajo siguen pendientes como diseño definitivo.
 
 ## Alcance
 - La integridad del traje T1 (100 HP) es la salud (GDD §7). No se regenera sola.
@@ -49,12 +50,13 @@ rama decida uno, se escribe ahí y manda sobre el inspector.
 | Saltar y correr no hacen daño; más altura, más daño | cumple en tests de reglas |
 | No se mina de lejos, a través del suelo ni con mirada inválida | cumple en tests de reglas, en los 40 yacimientos |
 | Minar y caerse con la física de Unity | cumple: 2 tests PlayMode; caída de 31 m, queda herido |
-| Aprobado por rama | pendiente |
+| Aprobado por rama | aprobado |
 
 Prueba en red del 23/12/2026 en la PC de rama: 20 bots del servidor + 2 clientes con `-survivalbot`, 50 ms por sentido y 2 % de
 pérdida. Tick del servidor 0,38 ms de media y 0,75 ms de p99; bajada 4,6 KB/s por cliente; corrección p99 0,01 cm. Las
 correcciones de ~50 m son el traslado al reaparecer. También hubo tirones de ~1,5 m al quedar herido, porque el cliente seguía
-corriendo hasta recibir el aviso; ahora anticipa el daño de su caída.
+corriendo hasta recibir el aviso; ahora anticipa el daño de su caída y, al repetir la prueba, la corrección en ese tramo
+fue de 0,01 cm como máximo.
 
 ## Límites conocidos
 - El daño usa la velocidad vertical: caer sobre una ladera empinada lastima igual que en llano.
