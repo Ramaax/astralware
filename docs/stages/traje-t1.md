@@ -1,6 +1,6 @@
 # Traje T1: modelo y movimientos
 
-Estado: **en curso**. Adelanta la parte visual de la etapa 3 a pedido de rama (22/12/2026). No incluye salud, placas ni daño.
+Estado: **modelo y animaciones aprobados por rama el 2026-12-23** ("me convence todo"). Adelanta la parte visual de la etapa 3 a pedido de rama (22/12/2026). No incluye salud, placas ni daño.
 
 ## Alcance
 - Modelo del traje T1 según `art/traje/referencia-t1.png` (DECISIONS #013): 6.524 triángulos, 22 huesos, un solo material.
@@ -23,12 +23,16 @@ Estado: **en curso**. Adelanta la parte visual de la etapa 3 a pedido de rama (2
 ## Verificación
 | Criterio | Resultado |
 |---|---|
-| El modelo se parece a la referencia y rama lo aprueba | pendiente |
+| El modelo se parece a la referencia y rama lo aprueba | aprobado, también la postura nueva |
 | Mide 1,8 m de pie y los pies apoyan en el suelo | cumple en el visor (1,78 m quieto) |
-| Compila en Unity y pasan los tests PlayMode | pendiente |
-| Los demás jugadores se ven con el traje y animados en la prueba de red | pendiente |
+| Compila en Unity y pasan los tests PlayMode | cumple: 8 de 8 |
+| Los demás jugadores se ven con el traje y animados en la prueba de red | cumple con 20 bots: corren, trotan y saltan; los pies se deslizan 0,1 a 0,2 m/s al apoyar |
+| No aumenta el uso de red | 4,4 KB/s por cliente (4,5 con la cápsula) |
 
 ## Límites conocidos
+- CPU del cliente: 208 % de un núcleo contra 167 % con la cápsula, con 20 bots, una corrida de cada uno y sin límite de FPS. Es
+  orientativo: repetir antes de llenar la escena de jugadores.
+- Agacharse, ir de costado y hacia atrás no se vieron en la partida, porque los bots no lo hacen. Agacharse tiene test automático.
 - Agachado, el casco llega a 1,17 m y el cuerpo de colisión mide 1,1 m.
 - Faltan los movimientos de sistemas que aún no existen: herido, minería, melee, armas y curarse.
 - La inclinación de la mirada de los demás jugadores no viaja por la red: el casco mira siempre al frente.
