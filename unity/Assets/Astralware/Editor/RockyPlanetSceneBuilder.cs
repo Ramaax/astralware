@@ -46,7 +46,7 @@ namespace Astralware.Game.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var settings = CreateSettings();
             RockyPlanetWorld.Build(settings);
-            Save(scene, SoloScenePath);
+            Save(scene, SoloScenePath, "2");
         }
 
         /// <summary>Escena en red: el servidor simula el planeta en sus coordenadas locales, con el centro en el origen.</summary>
@@ -54,6 +54,13 @@ namespace Astralware.Game.Editor
         public static void BuildNetScene()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            PopulateNetScene();
+            Save(scene, NetScenePath, "2");
+        }
+
+        /// <summary>Pone en la escena activa el planeta en red, con jugadores, reloj y cielo.</summary>
+        internal static RockyPlanetBody PopulateNetScene()
+        {
             var settings = CreateSettings();
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(NetTestBuilder.PlayerPrefabPath).GetComponent<NetworkObject>();
 
@@ -64,10 +71,10 @@ namespace Astralware.Game.Editor
             RockyPlanetWorld.CreateSky(planet, settings.SkyMaterial);
             NetTestBuilder.AddOverviewCamera(planet.Radius);
             planet.gameObject.SetActive(true);
-            Save(scene, NetScenePath);
+            return planet;
         }
 
-        private static RockyPlanetWorldSettings CreateSettings()
+        internal static RockyPlanetWorldSettings CreateSettings()
         {
             NetTestBuilder.EnsureFolder("Assets/Astralware/Scenes");
             NetTestBuilder.EnsureFolder(ArtFolder);
@@ -102,7 +109,7 @@ namespace Astralware.Game.Editor
 
         private static Material SkyMaterial() => LoadOrCreate(SkyMaterialPath, "Universal Render Pipeline/Unlit");
 
-        private static Material LoadOrCreate(string path, string shaderName)
+        internal static Material LoadOrCreate(string path, string shaderName)
         {
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material != null)
@@ -121,7 +128,7 @@ namespace Astralware.Game.Editor
             return material;
         }
 
-        private static void Save(UnityEngine.SceneManagement.Scene scene, string path)
+        internal static void Save(UnityEngine.SceneManagement.Scene scene, string path, string stage)
         {
             if (!EditorSceneManager.SaveScene(scene, path))
             {
@@ -129,7 +136,7 @@ namespace Astralware.Game.Editor
             }
 
             NetTestBuilder.AddToBuildSettings(path);
-            Debug.Log($"[2] Escena creada: {path}");
+            Debug.Log($"[{stage}] Escena creada: {path}");
         }
     }
 }

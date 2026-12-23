@@ -11,7 +11,8 @@ namespace Astralware.Core.Movement
     public readonly struct MotorState
     {
         /// <summary>Crea un estado.</summary>
-        public MotorState(Vector3d position, Vector3d forward, Vector3d horizontalVelocity, double verticalSpeed, bool grounded, bool crouching)
+        public MotorState(Vector3d position, Vector3d forward, Vector3d horizontalVelocity, double verticalSpeed, bool grounded, bool crouching,
+            double landingSpeed = 0)
         {
             Position = position;
             Forward = forward;
@@ -19,6 +20,7 @@ namespace Astralware.Core.Movement
             VerticalSpeed = verticalSpeed;
             Grounded = grounded;
             Crouching = crouching;
+            LandingSpeed = landingSpeed;
         }
 
         /// <summary>Posición de los pies.</summary>
@@ -38,6 +40,12 @@ namespace Astralware.Core.Movement
 
         /// <summary>Si está agachado.</summary>
         public bool Crouching { get; }
+
+        /// <summary>
+        /// Velocidad de caída con la que tocó el suelo en este paso (positiva); cero si no acaba de aterrizar. No hace falta
+        /// enviarla por la red: el daño lo calcula el servidor en el mismo paso.
+        /// </summary>
+        public double LandingSpeed { get; }
 
         /// <summary>Vertical local (hacia fuera del planeta).</summary>
         public Vector3d Up => Position.Normalized;

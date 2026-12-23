@@ -18,6 +18,10 @@ namespace Astralware.Game.Net
         public bool Crouch;
         /// <summary>Salto mantenido.</summary>
         public bool Jump;
+        /// <summary>Minar mientras se mantiene.</summary>
+        public bool Mine;
+        /// <summary>Morir estando herido.</summary>
+        public bool GiveUp;
     }
 
     /// <summary>Fuente de entrada del jugador local.</summary>
@@ -68,6 +72,8 @@ namespace Astralware.Game.Net
                 Run = keyboard.leftShiftKey.isPressed,
                 Crouch = keyboard.leftCtrlKey.isPressed || keyboard.cKey.isPressed,
                 Jump = keyboard.spaceKey.isPressed,
+                Mine = locked && mouse.leftButton.isPressed,
+                GiveUp = keyboard.kKey.wasPressedThisFrame,
             };
         }
     }

@@ -37,5 +37,21 @@ namespace Astralware.Core.Movement
 
         /// <summary>Distancia bajo los pies dentro de la cual se considera que pisa suelo, m.</summary>
         public double GroundSnapDistance { get; set; } = 0.1;
+
+        /// <summary>Distancia de los ojos a la parte de arriba de la cabeza, m.</summary>
+        public double EyeOffset { get; set; } = 0.15;
+
+        /// <summary>Altura de los ojos sobre los pies, m.</summary>
+        public double EyeHeight(bool crouching) => (crouching ? CrouchHeight : StandingHeight) - EyeOffset;
+
+        /// <summary>Copia con una única velocidad sobre el suelo (el herido se arrastra).</summary>
+        public MotorSettings WithGroundSpeed(double speed)
+        {
+            var copy = (MotorSettings)MemberwiseClone();
+            copy.WalkSpeed = speed;
+            copy.RunSpeed = speed;
+            copy.CrouchSpeed = speed;
+            return copy;
+        }
     }
 }

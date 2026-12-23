@@ -1,0 +1,25 @@
+{
+  "source": "GDD §4, §6",
+  "status": {
+    "downedSeconds": "confirmed",
+    "crawlSpeed": "pending",
+    "fallSafeSpeed": "pending",
+    "fallDamagePerSpeed": "pending",
+    "miningReachMeters": "pending",
+    "miningIntervalSeconds": "pending",
+    "miningUnitsPerInterval": "pending"
+  },
+  "notes": [
+    "downedSeconds: duración del estado herido (§6).",
+    "crawlSpeed: el GDD dice que el herido se arrastra lentamente, sin velocidad (m/s).",
+    "fallSafeSpeed y fallDamagePerSpeed: el GDD confirma el daño por caída, sin valores (m/s y HP por cada m/s de más).",
+    "mining*: el GDD confirma la minería manual de T1 y T2, sin alcance ni ritmo."
+  ],
+  "downedSeconds": 60,
+  "crawlSpeed": null,
+  "fallSafeSpeed": null,
+  "fallDamagePerSpeed": null,
+  "miningReachMeters": null,
+  "miningIntervalSeconds": null,
+  "miningUnitsPerInterval": null
+}

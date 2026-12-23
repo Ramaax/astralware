@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using Astralware.Core.Mathematics;
+using Astralware.Core.Mining;
 using Astralware.Core.Planets;
 using Astralware.Game.Prototype;
 using UnityEngine;
@@ -50,6 +51,9 @@ namespace Astralware.Game.Planets
 
         /// <inheritdoc />
         public override float Gravity => gravity;
+
+        /// <inheritdoc />
+        public override IMiningWorld? Deposits => Data;
 
         /// <summary>Semilla.</summary>
         public int Seed => seed;

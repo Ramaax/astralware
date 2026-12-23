@@ -2,10 +2,17 @@
 
 using System;
 using System.Collections.Generic;
+using Astralware.Core.Characters;
 using Astralware.Core.Mathematics;
+using Astralware.Core.Mining;
 using Astralware.Core.Movement;
+using Astralware.Core.Planets;
+using Astralware.Core.Time;
 using Astralware.Game.Characters;
 using Astralware.Game.Prototype;
+using Astralware.Game.Survival;
+using FishNet.Connection;
+using FishNet.Managing.Timing;
 using FishNet.Object;
 using FishNet.Object.Prediction;
 using FishNet.Transporting;
@@ -22,9 +29,12 @@ namespace Astralware.Game.Net
     /// Los demás jugadores (1d-bis) no se predicen: el servidor manda una instantánea compacta cada
     /// <see cref="SnapshotInterval"/> ticks y el cliente la interpola con un retraso fijo. El reenvío de estados de
     /// FishNet está desactivado en el prefab, así que la entrada y el estado completo solo van al dueño.
+    /// Etapa 3: si la escena tiene <see cref="SurvivalWorld"/>, el servidor también decide integridad, daño por caída, estado
+    /// herido, muerte y minería (<see cref="CharacterAuthority"/>). El cliente manda si usa la herramienta y hacia dónde
+    /// mira; nunca informa daño ni material.
     /// </summary>
     [RequireComponent(typeof(CapsuleCollider))]
-    public sealed class NetworkedPlayer : TickNetworkBehaviour
+    public sealed class NetworkedPlayer : TickNetworkBehaviour, ISurvivalView
     {
         /// <summary>Entrada de un tick (cliente → servidor).</summary>
         public struct ReplicateData : IReplicateData
@@ -39,6 +49,10 @@ namespace Astralware.Game.Net
             public bool Crouch;
             /// <summary>Salto mantenido.</summary>
             public bool Jump;
+            /// <summary>Usar la herramienta.</summary>
+            public bool Mine;
+            /// <summary>Inclinación de la mirada en radianes, positiva hacia arriba.</summary>
+            public float Pitch;
 
             private uint _tick;
 
@@ -67,6 +81,12 @@ namespace Astralware.Game.Net
             public bool Grounded;
             /// <summary>Agachado.</summary>
             public bool Crouching;
+            /// <summary>Estado del personaje; el cliente lo necesita para predecir el movimiento.</summary>
+            public byte Condition;
+            /// <summary>Integridad del traje.</summary>
+            public ushort Integrity;
+            /// <summary>Segundos que le quedan herido.</summary>
+            public byte DownedSeconds;
 
             private uint _tick;
 
@@ -122,12 +142,54 @@ namespace Astralware.Game.Net
         private IPlayerIntent? _intent;
         private Vector3d _preReconcilePosition;
         private NetMetrics? _metrics;
+        private bool _mine;
+
+        // Reglas de la etapa 3; null en las escenas que no las usan.
+        private SurvivalWorld? _survival;
+        private CharacterMovement? _movement;
+
+        // Solo en el servidor.
+        private CharacterAuthority? _authority;
+        private MotorState _spawn;
+        private int _sentLoadVersion;
+
+        // En el cliente dueño, lo último que mandó el servidor.
+        private CharacterCondition _condition;
+        private int _integrity;
+        private int _downedSeconds;
+        private MaterialAmount[] _load = Array.Empty<MaterialAmount>();
 
         /// <summary>Visto desde un cliente que no es el dueño: se interpola, no se simula.</summary>
         private bool IsRemoteView => !IsServerStarted && !IsOwner;
 
         /// <summary>Estado simulado actual (local al planeta).</summary>
         public MotorState State => _state;
+
+        /// <summary>Reglas de supervivencia en el servidor, o null en un cliente.</summary>
+        public CharacterAuthority? Authority => _authority;
+
+        /// <inheritdoc />
+        public int Integrity => _authority?.Integrity ?? _integrity;
+
+        /// <inheritdoc />
+        public int MaxIntegrity => _survival != null ? _survival.Settings.MaxIntegrity : 0;
+
+        /// <inheritdoc />
+        public CharacterCondition Condition => _authority?.Condition ?? _condition;
+
+        /// <inheritdoc />
+        public float DownedSeconds => _authority != null ? (float)_authority.DownedRemaining.TotalSeconds : _downedSeconds;
+
+        /// <inheritdoc />
+        public IReadOnlyList<MaterialAmount> LoadItems => _authority != null ? _authority.Load.Items : _load;
+
+        /// <inheritdoc />
+        public ResourceDeposit? FindTarget() => _movement == null || _survival == null || _planet == null
+            ? null
+            : _planet.Deposits?.FindDeposit(_movement.EyesOf(_state), CharacterInput.AimDirection(_state, AimPitch), _survival.Settings.MiningReach);
+
+        // La cámara gira al revés: su inclinación positiva mira hacia abajo.
+        private float AimPitch => -_pitch * Mathf.Deg2Rad;
 
         /// <summary>Fuente de entrada del dueño: teclado por defecto, o un bot para las pruebas automáticas.</summary>
         public void SetIntent(IPlayerIntent intent) => _intent = intent;
@@ -151,6 +213,14 @@ namespace Astralware.Game.Net
             var local = (transform.position - _planet.transform.position).ToDouble();
             _state = MotorState.At(local, transform.forward.ToDouble());
             _look = _state.Forward;
+            _survival = FindAnyObjectByType<SurvivalWorld>();
+            if (_survival != null)
+            {
+                _movement = new CharacterMovement(_settings, _survival.Settings.CrawlSpeed);
+                _condition = CharacterCondition.Active;
+                _integrity = _survival.Settings.MaxIntegrity;
+            }
+
             ApplyTransform();
         }
 
@@ -158,6 +228,12 @@ namespace Astralware.Game.Net
         public override void OnStartServer()
         {
             _metrics = FindAnyObjectByType<NetMetrics>();
+            if (_survival != null && _movement != null)
+            {
+                _authority = new CharacterAuthority(_survival.Settings, _movement, new TickClock(TimeManager));
+                _spawn = _state;
+            }
+
             // Jugadores simulados por el servidor (prueba de carga 1d): sin dueño, los mueve un bot en el servidor.
             if (!Owner.IsValid)
             {
@@ -183,7 +259,7 @@ namespace Astralware.Game.Net
                 }
             }
 
-            _intent ??= NetSession.CreateIntentForLocalPlayer(OwnerId);
+            _intent ??= NetSession.CreateIntentForLocalPlayer(this);
             if (!Application.isBatchMode)
             {
                 var cameraGo = new GameObject("Cámara del jugador");
@@ -192,6 +268,10 @@ namespace Astralware.Game.Net
                 _camera.farClipPlane = 20000f;
                 cameraGo.AddComponent<AudioListener>();
                 NetSession.OnLocalCameraCreated();
+                if (_survival != null)
+                {
+                    cameraGo.AddComponent<SurvivalHud>().View = this;
+                }
             }
 
             PredictionManager.OnPreReconcile += OnPreReconcile;
@@ -232,6 +312,11 @@ namespace Astralware.Game.Net
             _run = frame.Run;
             _crouch = frame.Crouch;
             _jump = frame.Jump;
+            _mine = frame.Mine;
+            if (frame.GiveUp && Condition == CharacterCondition.Downed)
+            {
+                RequestGiveUp();
+            }
 
             // La mirada se aplica en cada fotograma, sin esperar al tick, para que la cámara responda al instante.
             var up = _state.Up;
@@ -258,8 +343,7 @@ namespace Astralware.Game.Net
             }
 
             _look = look.normalized.ToDouble();
-            var height = _state.Crouching ? _settings.CrouchHeight : _settings.StandingHeight;
-            _camera.transform.position = source.position + up * ((float)height - 0.15f);
+            _camera.transform.position = source.position + up * (float)_settings.EyeHeight(_state.Crouching);
             _camera.transform.rotation = Quaternion.LookRotation(look, up) * Quaternion.Euler(_pitch, 0f, 0f);
         }
 
@@ -282,7 +366,16 @@ namespace Astralware.Game.Net
                 return;
             }
 
+            if (_authority != null && _survival!.CanRespawn(_authority))
+            {
+                // Prueba: reaparece donde entró. Elegir una base propia llega en la etapa 5.
+                _authority.Respawn();
+                _state = _spawn;
+                ApplyTransform();
+            }
+
             CreateReconcile();
+            SendLoadIfChanged();
             if (IsServerInitialized && (TimeManager.LocalTick + (uint)ObjectId) % SnapshotInterval == 0)
             {
                 // La dirección se codifica con la posición ya redondeada a float, igual que la decodifica el cliente.
@@ -292,6 +385,42 @@ namespace Astralware.Game.Net
                 SendSnapshot(position, EncodeYaw(up, _state.Forward), flags);
             }
         }
+
+        private void SendLoadIfChanged()
+        {
+            if (_authority == null || !Owner.IsValid || _authority.Load.Version == _sentLoadVersion)
+            {
+                return;
+            }
+
+            _sentLoadVersion = _authority.Load.Version;
+            var items = _authority.Load.Items;
+            var materials = new string[items.Count];
+            var units = new int[items.Count];
+            for (var i = 0; i < items.Count; i++)
+            {
+                materials[i] = items[i].Material;
+                units[i] = items[i].Units;
+            }
+
+            ReceiveLoad(Owner, materials, units);
+        }
+
+        [TargetRpc]
+        private void ReceiveLoad(NetworkConnection target, string[] materials, int[] units)
+        {
+            var load = new MaterialAmount[materials.Length];
+            for (var i = 0; i < load.Length; i++)
+            {
+                load[i] = new MaterialAmount(materials[i], units[i]);
+            }
+
+            _load = load;
+        }
+
+        /// <summary>Morir estando herido. El servidor comprueba el estado; solo lo puede pedir el dueño.</summary>
+        [ServerRpc]
+        private void RequestGiveUp() => _authority?.GiveUp();
 
         [ObserversRpc(ExcludeOwner = true)]
         private void SendSnapshot(Vector3 position, ushort yaw, byte flags, Channel channel = Channel.Unreliable)
@@ -418,6 +547,8 @@ namespace Astralware.Game.Net
                 Run = _run,
                 Crouch = _crouch,
                 Jump = _jump,
+                Mine = _mine,
+                Pitch = AimPitch,
             };
         }
 
@@ -432,6 +563,9 @@ namespace Astralware.Game.Net
                 VerticalSpeed = (float)_state.VerticalSpeed,
                 Grounded = _state.Grounded,
                 Crouching = _state.Crouching,
+                Condition = (byte)Condition,
+                Integrity = (ushort)Integrity,
+                DownedSeconds = (byte)Mathf.Clamp(Mathf.CeilToInt(DownedSeconds), 0, byte.MaxValue),
             };
             PerformReconcile(rd);
         }
@@ -449,6 +583,7 @@ namespace Astralware.Game.Net
                 return;
             }
 
+            var inputReceived = true;
             if (IsServerStarted && Owner.IsValid && !IsOwner && state.ContainsTicked())
             {
                 if (!state.ContainsCreated())
@@ -456,18 +591,57 @@ namespace Astralware.Game.Net
                     // No llegó la entrada de este tick: FishNet llama con datos vacíos. Repetir la última entrada
                     // se probó en 1d-bis y empeoró las correcciones (casi siempre la entrada llega tarde y se aplica igual).
                     _metrics?.RecordMissingInput();
+                    inputReceived = false;
                 }
             }
 
             var input = new MotorInput(rd.Move.x, rd.Move.y, rd.Look.ToDouble(), rd.Run, rd.Crouch, rd.Jump);
             var before = _state.Position;
-            _state = PlanetaryMotor.Step(_state, input, _settings, _world, TimeManager.TickDelta);
+            if (_authority != null)
+            {
+                var conditionBefore = _authority.Condition;
+                var loadBefore = _authority.Load.TotalUnits;
+                _state = _authority.Step(_state, new CharacterInput(input, rd.Pitch, rd.Mine), _world, _planet!.Deposits, TimeManager.TickDelta, inputReceived);
+                if (Owner.IsValid && _authority.Condition != conditionBefore)
+                {
+                    Debug.Log($"[3] Servidor: jugador {OwnerId} pasa a {_authority.Condition}, integridad {_authority.Integrity}, material {loadBefore}");
+                }
+            }
+            else if (_movement != null)
+            {
+                _state = _movement.Step(_state, input, _condition, _world, TimeManager.TickDelta);
+                PredictFallDamage();
+            }
+            else
+            {
+                _state = PlanetaryMotor.Step(_state, input, _settings, _world, TimeManager.TickDelta);
+            }
+
             if (IsOwner && state.ContainsTicked() && !state.ContainsReplayed())
             {
                 // Solo pasos nuevos (no repeticiones de reconciliación).
                 _metrics?.RecordTravel(Vector3d.Distance(before, _state.Position));
             }
             ApplyTransform();
+        }
+
+        /// <summary>
+        /// El cliente anticipa el daño de su propia caída con las reglas del servidor: si no, seguiría corriendo hasta que le
+        /// llegue el aviso y se vería un tirón. Es solo una predicción: cada estado del servidor la reemplaza.
+        /// </summary>
+        private void PredictFallDamage()
+        {
+            if (_survival == null || _condition != CharacterCondition.Active)
+            {
+                return;
+            }
+
+            _integrity = Mathf.Max(0, _integrity - _survival.Settings.FallDamage(_state.LandingSpeed));
+            if (_integrity == 0)
+            {
+                _condition = CharacterCondition.Downed;
+                _downedSeconds = (int)_survival.Settings.DownedDuration.TotalSeconds;
+            }
         }
 
         [Reconcile]
@@ -480,6 +654,9 @@ namespace Astralware.Game.Net
 
             _state = new MotorState(rd.Position.ToDouble(), rd.Forward.ToDouble(), rd.HorizontalVelocity.ToDouble(),
                 rd.VerticalSpeed, rd.Grounded, rd.Crouching);
+            _condition = (CharacterCondition)rd.Condition;
+            _integrity = rd.Integrity;
+            _downedSeconds = rd.DownedSeconds;
             ApplyTransform();
         }
 
@@ -514,6 +691,19 @@ namespace Astralware.Game.Net
 
             transform.position = _planet.transform.position + _state.Position.ToUnity();
             transform.rotation = Quaternion.LookRotation(_state.Forward.ToUnity(), _state.Up.ToUnity());
+        }
+
+        /// <summary>Hora del servidor en ticks.</summary>
+        private sealed class TickClock : IServerClock
+        {
+            private readonly TimeManager _time;
+
+            public TickClock(TimeManager time)
+            {
+                _time = time;
+            }
+
+            public DateTimeOffset UtcNow => DateTimeOffset.UnixEpoch.AddSeconds(_time.TicksToTime(_time.Tick));
         }
     }
 }

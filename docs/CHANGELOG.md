@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-23
+- Etapa 3: integridad del traje T1, daño por caída, estado herido y minería manual, decididos por el servidor. Ver `docs/stages/etapa-3.md`.
 - Etapa 2: planeta rocoso generado por semilla (terreno, 40 yacimientos T1 y ciclo de día y noche), con escena de un jugador y en red. Ver `docs/stages/etapa-2.md`.
 - El personaje baja pendientes de hasta 45° sin despegarse del suelo.
 - Generar la icosfera de nivel 7 pasa de ~2 s a ~0,05 s, con la misma malla.
