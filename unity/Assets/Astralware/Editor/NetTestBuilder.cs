@@ -48,7 +48,26 @@ namespace Astralware.Game.Editor
             // El planeta va en el origen de la escena: el servidor simula cada planeta en sus coordenadas locales.
             var planet = SphereTestWorld.CreatePlanet(settings);
             SphereTestWorld.CreateMarkers(planet.transform, settings);
+            AddNetworking(prefab, CreateSpawns(planet, Vector3.up));
+            AddOverviewCamera(planet.Radius);
 
+            var lightGo = new GameObject("Sol");
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Directional;
+            lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+            {
+                throw new System.InvalidOperationException($"No se pudo guardar la escena en {ScenePath}");
+            }
+
+            AddToBuildSettings(ScenePath);
+            Debug.Log($"[1b] Escena creada: {ScenePath}");
+        }
+
+        /// <summary>Añade a la escena activa el NetworkManager con el transporte, las apariciones y el área de interés.</summary>
+        internal static GameObject AddNetworking(NetworkObject prefab, Transform[] spawns)
+        {
             var networkGo = new GameObject("NetworkManager");
             networkGo.AddComponent<NetworkManager>();
             var transportManager = networkGo.AddComponent<TransportManager>();
@@ -56,7 +75,7 @@ namespace Astralware.Game.Editor
             transportManager.Transport = tugboat;
             var spawner = networkGo.AddComponent<PlayerSpawner>();
             spawner.SetPlayerPrefab(prefab);
-            spawner.Spawns = CreateSpawns(settings.PlanetRadius);
+            spawner.Spawns = spawns;
             networkGo.AddComponent<NetMetrics>();
             var session = networkGo.AddComponent<NetSession>();
 
@@ -76,25 +95,17 @@ namespace Astralware.Game.Editor
             conditions.GetArrayElementAtIndex(0).objectReferenceValue = aoi;
             observersSo.ApplyModifiedPropertiesWithoutUndo();
             session.Configure(prefab, aoi);
+            return networkGo;
+        }
 
+        /// <summary>Cámara que ve el planeta entero hasta que aparece el jugador local.</summary>
+        internal static void AddOverviewCamera(float planetRadius)
+        {
             var cameraGo = new GameObject("Cámara general");
             var camera = cameraGo.AddComponent<Camera>();
             camera.farClipPlane = 20000f;
-            cameraGo.transform.position = new Vector3(0f, settings.PlanetRadius * 0.8f, -settings.PlanetRadius * 2.2f);
+            cameraGo.transform.position = new Vector3(0f, planetRadius * 0.8f, -planetRadius * 2.2f);
             cameraGo.transform.LookAt(Vector3.zero);
-
-            var lightGo = new GameObject("Sol");
-            var light = lightGo.AddComponent<Light>();
-            light.type = LightType.Directional;
-            lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-
-            if (!EditorSceneManager.SaveScene(scene, ScenePath))
-            {
-                throw new System.InvalidOperationException($"No se pudo guardar la escena en {ScenePath}");
-            }
-
-            AddToBuildSettings(ScenePath);
-            Debug.Log($"[1b] Escena creada: {ScenePath}");
         }
 
         /// <summary>
@@ -109,11 +120,17 @@ namespace Astralware.Game.Editor
                 BuildScene();
             }
 
-            Directory.CreateDirectory(BuildFolder);
+            BuildWindows(ScenePath, BuildFolder);
+        }
+
+        /// <summary>Build de desarrollo de Windows con una sola escena.</summary>
+        internal static void BuildWindows(string scenePath, string folder)
+        {
+            Directory.CreateDirectory(folder);
             var options = new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath },
-                locationPathName = Path.Combine(BuildFolder, "Astralware.exe"),
+                scenes = new[] { scenePath },
+                locationPathName = Path.Combine(folder, "Astralware.exe"),
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.Development,
             };
@@ -157,18 +174,20 @@ namespace Astralware.Game.Editor
             return prefab.GetComponent<NetworkObject>();
         }
 
-        private static Transform[] CreateSpawns(float radius)
+        /// <summary>Cuatro puntos de aparición alrededor de una dirección del planeta.</summary>
+        internal static Transform[] CreateSpawns(Planet planet, Vector3 center)
         {
             var parent = new GameObject("Puntos de aparición").transform;
+            var toCenter = Quaternion.FromToRotation(Vector3.up, center);
             var spawns = new Transform[4];
             for (var i = 0; i < spawns.Length; i++)
             {
-                // Cerca del polo +Y, separados unos metros, casi a ras del suelo para no caer al aparecer.
+                // Separados unos metros, casi a ras del suelo para no caer al aparecer.
                 var angle = i * Mathf.PI * 0.5f;
-                var direction = new Vector3(Mathf.Cos(angle) * 0.008f, 1f, Mathf.Sin(angle) * 0.008f).normalized;
+                var direction = toCenter * new Vector3(Mathf.Cos(angle) * 0.008f, 1f, Mathf.Sin(angle) * 0.008f).normalized;
                 var spawn = new GameObject($"Aparición {i + 1}").transform;
                 spawn.SetParent(parent, false);
-                spawn.position = direction * (radius + 0.05f);
+                spawn.position = direction * (planet.SurfaceRadiusAt(direction) + 0.05f);
                 spawn.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(Vector3.forward, direction), direction);
                 spawns[i] = spawn;
             }
@@ -176,7 +195,7 @@ namespace Astralware.Game.Editor
             return spawns;
         }
 
-        private static void AddToBuildSettings(string path)
+        internal static void AddToBuildSettings(string path)
         {
             var scenes = EditorBuildSettings.scenes;
             foreach (var s in scenes)
@@ -191,7 +210,7 @@ namespace Astralware.Game.Editor
             EditorBuildSettings.scenes = scenes;
         }
 
-        private static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path))
             {

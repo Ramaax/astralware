@@ -215,4 +215,51 @@ public class PlanetaryMotorTests
         Assert.Equal(a.Forward, b.Forward);
         Assert.Equal(a.VerticalSpeed, b.VerticalSpeed);
     }
+
+    /// <summary>Cono con el pico en +Y que baja con la pendiente dada (tangente).</summary>
+    private sealed class Downhill : IMotorWorld
+    {
+        private readonly double _slope;
+
+        public Downhill(double slope)
+        {
+            _slope = slope;
+        }
+
+        public bool TryGetGroundOffset(Vector3d feet, Vector3d up, out double offset)
+        {
+            var distance = Radius * Math.Acos(Math.Min(1, up.Y));
+            offset = Radius - distance * _slope - feet.Magnitude;
+            return offset > -0.5;
+        }
+
+        public Vector3d ResolvePenetration(Vector3d feet, Vector3d up, double height) => feet;
+    }
+
+    [Theory]
+    [InlineData(0.4)]
+    [InlineData(0.9)]
+    public void Bajar_corriendo_una_pendiente_no_despega_del_suelo(double slope)
+    {
+        var world = new Downhill(slope);
+        var s = PlanetaryMotor.Step(MotorState.At(new Vector3d(0, Radius, 0), new Vector3d(0, 0, 1)), Idle(), Settings, world, Dt);
+        for (var i = 0; i < 90; i++)
+        {
+            s = PlanetaryMotor.Step(s, new MotorInput(0, 1, s.Forward, true, false, false), Settings, world, Dt);
+            Assert.True(s.Grounded, $"Se despegó en el paso {i}");
+        }
+    }
+
+    [Fact]
+    public void Caer_por_un_borde_vertical_sigue_siendo_una_caida()
+    {
+        // Medio metro más abajo es un escalón, no una pendiente.
+        var world = new Downhill(0);
+        var above = MotorState.At(new Vector3d(0, Radius + 0.45, 0), new Vector3d(0, 0, 1));
+        var grounded = new MotorState(above.Position, above.Forward, Vector3d.Zero, 0, true, false);
+
+        var s = PlanetaryMotor.Step(grounded, new MotorInput(0, 1, above.Forward, true, false, false), Settings, world, Dt);
+
+        Assert.False(s.Grounded);
+    }
 }

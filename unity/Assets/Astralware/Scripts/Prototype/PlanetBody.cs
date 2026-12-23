@@ -1,7 +1,6 @@
 #nullable enable
 
 using Astralware.Core.Planets;
-using Astralware.Core.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -14,7 +13,7 @@ namespace Astralware.Game.Prototype
     /// en el GDD, así que aquí son valores de prueba.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
-    public sealed class PlanetBody : MonoBehaviour
+    public sealed class PlanetBody : Planet
     {
         [Tooltip("Radio de la superficie en metros. Valor de prueba: el tamaño real está pendiente (GDD §4).")]
         [SerializeField] private float radius = 500f;
@@ -28,10 +27,10 @@ namespace Astralware.Game.Prototype
         private Mesh? _mesh;
 
         /// <summary>Radio de la superficie.</summary>
-        public float Radius => radius;
+        public override float Radius => radius;
 
         /// <summary>Gravedad en m/s².</summary>
-        public float Gravity => gravity;
+        public override float Gravity => gravity;
 
         /// <summary>Configura el planeta y regenera la malla.</summary>
         public void Configure(float surfaceRadius, float gravityAcceleration, int meshSubdivisions)
@@ -42,15 +41,8 @@ namespace Astralware.Game.Prototype
             BuildMesh();
         }
 
-        /// <summary>Dirección "arriba" en un punto local de Unity.</summary>
-        public Vector3 UpAt(Vector3 position)
-        {
-            var gravityModel = new RadialGravity(transform.position.ToDouble(), gravity);
-            return gravityModel.UpAt(position.ToDouble()).ToUnity();
-        }
-
-        /// <summary>Altura sobre la superficie de un punto local de Unity.</summary>
-        public float AltitudeAt(Vector3 position) => Vector3.Distance(position, transform.position) - radius;
+        /// <inheritdoc />
+        public override float SurfaceRadiusAt(Vector3 direction) => radius;
 
         private void Awake()
         {

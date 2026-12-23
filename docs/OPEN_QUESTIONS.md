@@ -2,6 +2,16 @@
 
 Ninguna se resuelve sin decisión de rama. Al cerrarse, se mueve a DECISIONS.md.
 
+## Etapa 2: planeta rocoso
+
+La escena usa valores de prueba. No bloquean la minería manual, pero hay que fijarlos antes de dar el planeta por terminado.
+
+13. **Duración del día (§4, [P]).** La prueba usa 10 minutos por ciclo, mitad día y mitad noche.
+14. **Tamaños de planeta (§4).** El GDD nombra pequeño, mediano, grande y gigante sin medidas. La prueba usa 500 m de radio
+    (unos 7 minutos corriendo para dar la vuelta) con los 40 yacimientos T1 propuestos para el pequeño.
+15. **Pendientes (§6).** El GDD no dice si hay laderas que no se puedan subir. Hoy se puede subir cualquiera; el terreno llega
+    a unos 54° en unos pocos triángulos.
+
 ## Bloquean fases 2 a 3
 
 1. ~~Titanio y onboarding~~: cerrada, ver DECISIONS.md #007.

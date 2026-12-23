@@ -62,7 +62,7 @@ namespace Astralware.Core.Planets
 
             for (var level = 0; level < subdivisions; level++)
             {
-                var midpoints = new Dictionary<long, int>();
+                var midpoints = new Dictionary<long, int>(triangles.Count / 2);
                 var next = new List<int>(triangles.Count * 4);
                 for (var i = 0; i < triangles.Count; i += 3)
                 {
@@ -83,7 +83,9 @@ namespace Astralware.Core.Planets
 
         private static int Midpoint(int a, int b, List<Vector3d> vertices, Dictionary<long, int> cache)
         {
-            var key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+            // Con a en los 32 bits altos, el hash de long (alto XOR bajo) choca muchísimo entre vértices vecinos y generar
+            // el nivel 7 tarda segundos. Multiplicar por un primo los reparte.
+            var key = Math.Min(a, b) * 1000003L + Math.Max(a, b);
             if (cache.TryGetValue(key, out var index))
             {
                 return index;

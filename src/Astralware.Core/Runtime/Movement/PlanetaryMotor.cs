@@ -66,10 +66,18 @@ namespace Astralware.Core.Movement
 
             var newUp = position.Normalized;
 
+            // Al bajar una pendiente caminando, el suelo queda más abajo que en llano: se lo sigue hasta 45° para no
+            // despegarse a cada paso. En el aire solo cuenta la distancia normal de apoyo.
+            var snap = settings.GroundSnapDistance;
+            if (state.Grounded)
+            {
+                snap += horizontal.Magnitude * dt;
+            }
+
             var grounded = false;
             if (vertical <= RisingThreshold
                 && world.TryGetGroundOffset(position, newUp, out var offset)
-                && offset >= -settings.GroundSnapDistance)
+                && offset >= -snap)
             {
                 position += newUp * offset;
                 vertical = 0;
