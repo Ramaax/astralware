@@ -3,7 +3,10 @@
 using System;
 using System.Collections.Generic;
 using Astralware.Core.Mathematics;
+<<<<<<< HEAD
 using Astralware.Core.Mining;
+=======
+>>>>>>> origin/main
 
 namespace Astralware.Core.Planets
 {
@@ -11,7 +14,11 @@ namespace Astralware.Core.Planets
     /// Planeta rocoso completo: terreno y yacimientos (GDD §4). Con la misma semilla y los mismos parámetros sale
     /// exactamente el mismo planeta en el servidor y en todos los clientes, sin enviar el terreno por la red.
     /// </summary>
+<<<<<<< HEAD
     public sealed class RockyPlanet : IMiningWorld
+=======
+    public sealed class RockyPlanet
+>>>>>>> origin/main
     {
         private RockyPlanet(ulong seed, PlanetSurface surface, IReadOnlyList<ResourceDeposit> deposits)
         {
@@ -44,10 +51,13 @@ namespace Astralware.Core.Planets
             return new RockyPlanet(seed, surface, DepositPlacer.Place(surface, seed, deposits));
         }
 
+<<<<<<< HEAD
         /// <inheritdoc />
         public ResourceDeposit? FindDeposit(Vector3d origin, Vector3d direction, double reach) =>
             DepositRaycast.Find(Surface, Deposits, origin, direction, reach);
 
+=======
+>>>>>>> origin/main
         private static ulong ComputeFingerprint(PlanetSurface surface, IReadOnlyList<ResourceDeposit> deposits)
         {
             var hash = DeterministicRandom.Combine((ulong)surface.Subdivisions, (ulong)deposits.Count);

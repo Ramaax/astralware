@@ -12,6 +12,14 @@ La escena usa valores de prueba. No bloquean la minería manual, pero hay que fi
 15. **Pendientes (§6).** El GDD no dice si hay laderas que no se puedan subir. Hoy se puede subir cualquiera; el terreno llega
     a unos 54° en unos pocos triángulos.
 
+## Etapa 3: personaje y minería manual
+
+La escena usa valores de prueba (ver `stages/etapa-3.md`); los datos siguen en `null`.
+
+16. **Daño por caída (§6).** El GDD lo confirma sin números: desde qué altura duele y desde cuál deja herido.
+17. **Minería manual (§4, §6).** Alcance, ritmo y si se puede minar caminando o saltando (hoy sí).
+18. **Herido (§6).** Velocidad al arrastrarse y si una caída estando herido lo mata (hoy no: el GDD solo nombra impactos de arma o melee).
+
 ## Bloquean fases 2 a 3
 
 1. ~~Titanio y onboarding~~: cerrada, ver DECISIONS.md #007.

@@ -17,6 +17,7 @@ namespace Astralware.Core.Planets
             Material = material;
             Position = position;
             Rocks = rocks;
+<<<<<<< HEAD
             foreach (var rock in rocks)
             {
                 foreach (var vertex in rock.Vertices)
@@ -24,6 +25,8 @@ namespace Astralware.Core.Planets
                     BoundingRadius = Math.Max(BoundingRadius, Vector3d.Distance(position, vertex));
                 }
             }
+=======
+>>>>>>> origin/main
         }
 
         /// <summary>Número del yacimiento dentro del planeta. Es estable: depende solo de la semilla.</summary>
@@ -40,9 +43,12 @@ namespace Astralware.Core.Planets
 
         /// <summary>Rocas que lo forman, con vértices locales al planeta.</summary>
         public IReadOnlyList<SphereMeshData> Rocks { get; }
+<<<<<<< HEAD
 
         /// <summary>Distancia de <see cref="Position"/> a la punta más lejana de sus rocas, en metros.</summary>
         public double BoundingRadius { get; }
+=======
+>>>>>>> origin/main
     }
 
     /// <summary>Qué yacimientos colocar de un tier.</summary>

@@ -49,7 +49,11 @@ namespace Astralware.Game.Planets
             var sunHeight = sky.SunHeightAt(position);
 
             GUILayout.BeginArea(new Rect(10, 10, 460, 170), GUI.skin.box);
+<<<<<<< HEAD
             GUILayout.Label("Astralware · planeta rocoso (sin red)");
+=======
+            GUILayout.Label("Astralware · etapa 2: planeta rocoso (sin red)");
+>>>>>>> origin/main
             GUILayout.Label($"Semilla: {planet.Seed}   Huella: {planet.Data.Fingerprint:X16}");
             GUILayout.Label($"{(sunHeight > 0f ? "Día" : "Noche")}   Ciclo: {sky.Cycle.PhaseAt(clock.UtcNow) * 100:F0} %   FPS: {1f / _smoothedDelta:F0}");
             if (nearest != null)
