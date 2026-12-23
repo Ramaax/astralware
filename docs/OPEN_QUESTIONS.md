@@ -22,8 +22,7 @@ La escena usa valores de prueba (ver `stages/etapa-3.md`); los datos siguen en `
 
 ## Etapa 4: nave básica
 
-19. **Salto de la nave básica (§13).** La referencia dice "No disponible (T1)"; el GDD no la exceptúa, y DECISIONS #007 cuenta con que
-    el jugador nuevo viaje a otros sistemas por titanio. Sin salto, primero tendría que fabricar otra nave.
+19. ~~Salto de la nave básica~~: cerrada, ver DECISIONS.md #016.
 20. **Números de la nave básica (§4, §12, §13).** Velocidad normal y choque que la destruye. La referencia dice velocidad "baja - media"
     y 16 slots de almacenamiento; falta confirmar que esos 16 slots son la capacidad definitiva.
 21. **Interior de la nave (§2).** Si se puede caminar por dentro, en tierra o en vuelo, o si solo se ocupan asientos.

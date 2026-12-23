@@ -26,5 +26,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Astralware/Scenes/Etapa3_Mineria_Red.unity
     guid: df167bcdebe36ff4fb05264309f963a0
+  - enabled: 1
+    path: Assets/Astralware/Scenes/Etapa4_Nave.unity
+    guid: ad4b4430c75906a4db77345357978e42
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
