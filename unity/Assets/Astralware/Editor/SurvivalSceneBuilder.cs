@@ -59,7 +59,7 @@ namespace Astralware.Game.Editor
             RockyPlanetSceneBuilder.Save(scene, NetScenePath, "3");
         }
 
-        private static Material RampMaterial()
+        internal static Material RampMaterial()
         {
             var material = RockyPlanetSceneBuilder.LoadOrCreate(RampMaterialPath, "Universal Render Pipeline/Lit");
             material.color = new Color(0.55f, 0.56f, 0.6f);

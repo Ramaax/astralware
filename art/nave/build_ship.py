@@ -735,6 +735,17 @@ def make_point(name, at, parent, yaw=0.0):
     bpy.context.collection.objects.link(obj)
 
 
+def build_flame(side, suffix):
+    """Llama de la tobera: un cono con el pivote en la boca, para estirarlo según la potencia."""
+    mouth = V(side * ENGINE_X, 6.45, ENGINE_Z)
+    flame = Part("Flame_" + suffix, mouth, "ShipT1_Flame")
+    ring = [mouth + V(math.cos(a) * 0.40, 0, math.sin(a) * 0.40) for a in (math.pi * (i + 0.5) / 4 for i in range(8))]
+    tip = mouth + V(0, 3.0, 0)
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        flame.face([a, b, tip], "glow", (a + b) / 2 - mouth)
+    return flame
+
+
 def build_parts():
     hull, room = Part("Hull"), Part("Interior")
     glass, nozzle = Part("Glass", material="ShipT1_Glass"), Part("Nozzles", material="ShipT1_Engine")
@@ -744,7 +755,7 @@ def build_parts():
     build_wings(hull)
     build_fins(hull)
     build_interior(room, doors)
-    return [hull, glass, nozzle, room] + doors + build_gear()
+    return [hull, glass, nozzle, room] + doors + build_gear() + [build_flame(1, "L"), build_flame(-1, "R")]
 
 
 def main():
@@ -760,7 +771,7 @@ def main():
     write_palettes(args.out)
     image = bpy.data.images.load(os.path.abspath(os.path.join(args.out, "ShipT1_Color.png")))
     materials = {}
-    for name in ("ShipT1", "ShipT1_Glass", "ShipT1_Engine"):
+    for name in ("ShipT1", "ShipT1_Glass", "ShipT1_Engine", "ShipT1_Flame"):
         material = materials[name] = bpy.data.materials.new(name)
         material.use_nodes = True
         material.use_backface_culling = True
@@ -782,7 +793,7 @@ def main():
     for s, name in ((1, "Nozzle_L"), (-1, "Nozzle_R")):
         make_point(name, V(s * ENGINE_X, 6.8, ENGINE_Z), root)
 
-    points = [v for p in parts for v in p.verts]
+    points = [v for p in parts if not p.name.startswith("Flame") for v in p.verts]
     size = [max(v[i] for v in points) - min(v[i] for v in points) for i in range(3)]
     triangles = sum(len(f) - 2 for p in parts for f in p.faces)
     print(f"Triángulos: {triangles}. Largo {size[1]:.2f}, ancho {size[0]:.2f}, alto {size[2]:.2f} m; suelo en {min(v.z for v in points):.3f}")
