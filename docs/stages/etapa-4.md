@@ -53,7 +53,7 @@ manejo están en `ShipSettings`.
 |---|---|
 | Se parece a la referencia y rama la aprueba | falta la aprobación de rama |
 | Vuela, se nivela, aterriza y explota según las reglas | cumple: 15 tests de reglas |
-| Lo mismo con la física de Unity | PENDIENTE_UNITY |
+| Lo mismo con la física de Unity | cumple: 19 de 19 tests PlayMode en la PC de rama (4 de la nave); falta que rama lo pruebe con teclado y ratón |
 | Posición coherente entre clientes | falta |
 | Destrucción autoritativa en red | falta |
 

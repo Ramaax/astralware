@@ -33,8 +33,8 @@ PALETTE = [
     ("orange2", (206, 92, 20), 0.0, 0.35, 0.0),
     ("glow", (255, 146, 34), 0.0, 0.50, 1.0),
     ("lamp", (232, 238, 255), 0.0, 0.50, 1.0),
-    ("screen", (30, 140, 235), 0.0, 0.80, 0.9),
-    ("screen2", (12, 44, 92), 0.0, 0.80, 0.5),
+    ("screen", (30, 140, 235), 0.0, 0.20, 0.9),
+    ("screen2", (12, 44, 92), 0.0, 0.20, 0.5),
     ("wall", (112, 108, 130), 0.0, 0.25, 0.0),
     ("wall2", (88, 85, 106), 0.0, 0.25, 0.0),
     ("floor", (74, 72, 90), 0.1, 0.35, 0.0),
@@ -103,9 +103,12 @@ class Part:
         """Une anillos. color: nombre o función (tramo, lado) -> nombre, o None para dejar un hueco."""
         pick = color if callable(color) else (lambda k, i: color)
         n = len(rings[0])
+        whole = sum((sum(ring, Vector()) for ring in rings), Vector()) / (n * len(rings))
         for k in range(len(rings) - 1):
             a, b = rings[k], rings[k + 1]
             center = (sum(a, Vector()) + sum(b, Vector())) / (2 * n)
+            if (sum(a, Vector()) - sum(b, Vector())).length < 1e-4 * n:
+                center = whole  # anillos en el mismo plano: la cara mira hacia afuera del conjunto
             for i in range(n if closed else n - 1):
                 j = (i + 1) % n
                 c = pick(k, i)
@@ -130,7 +133,8 @@ class Part:
         rings = []
         for z, i in ((-hz, b), (-hz + b, 0), (hz - b, 0), (hz, b)):
             x, y = hx - i, hy - i
-            pts = [(x - b, -y), (x, -y + b), (x, y - b), (x - b, y), (b - x, y), (-x, y - b), (-x, b - y), (b - x, -y)]
+            c = min(b, 0.8 * min(x, y))  # en la tapa queda menos lugar: el corte no puede pasar del centro
+            pts = [(x - c, -y), (x, -y + c), (x, y - c), (x - c, y), (c - x, y), (-x, y - c), (-x, c - y), (c - x, -y)]
             rings.append([center + r @ V(px, py, z) for px, py in pts])
         self.loops(rings, color, (color, cap or color))
 
@@ -361,7 +365,7 @@ def build_engines(hull, nozzle):
         # Toma: marco naranja, hueco y rejilla.
         hull.loops([ring(0.12, 0.70), ring(-0.30, 0.70), ring(-0.36, 0.64), ring(-0.36, 0.52), ring(-0.10, 0.50)],
                    lambda k, i: "orange" if k < 3 else "dark")
-        hull.loops([ring(0.12, 0.70), ring(0.12, 0.60)], "orange2")
+        hull.loops([ring(-0.30, 0.70), ring(0.12, 0.70), ring(0.12, 0.60)], lambda k, i: "orange2" if k else None)
         # El interior de la toma mira hacia el eje.
         hull.loops([ring(-0.36, 0.52), ring(-0.10, 0.50)], "dark", inward=True)
         hull.face(ring(-0.10, 0.50), "dark", -Y)
