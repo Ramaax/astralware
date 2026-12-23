@@ -40,7 +40,7 @@ Se cambian en el inspector: `RockyPlanetBody` (planeta) y `PlanetSky` (día).
 | Colisiones coherentes con el terreno | cumple: 2.000 rayos contra las mallas coinciden con el terreno a menos de 2 cm |
 | Correr por el terreno sin hundirse ni despegarse | cumple: 120 s corriendo, entre 0,00 y 0,08 m del suelo, 0 pasos en el aire |
 | Yacimientos visibles y sólidos | cumple: a la vista a 25 m y no se atraviesan |
-| Día y noche configurable | la primera corrida dejaba algo de sol de noche en terreno elevado; corregido, falta repetir el test |
+| Día y noche configurable | cumple: la luz sigue al reloj y de noche no queda sol |
 | Aspecto aprobado por rama | pendiente |
 
 ### Medición en red (23/12/2026, PC de rama, 20 bots del servidor + 2 clientes, 50 ms por sentido y 2 % de pérdida)
@@ -52,5 +52,7 @@ Se cambian en el inspector: `RockyPlanetBody` (planeta) y `PlanetSky` (día).
 | Generar el planeta + mallas al arrancar | ~440 + ~330 ms | sin umbral |
 
 ## Límites conocidos
+- El atardecer se corrigió después de la última prueba en Unity (se oscurecía con el sol todavía sobre el horizonte): falta verlo.
+- El jugador no ve su propia sombra: en primera persona se apaga su traje entero.
 - El cielo de día es de un color liso; la atmósfera llega con la nave (etapa 4).
 - La prueba en red fue con 22 jugadores en una sola PC, no con 100.

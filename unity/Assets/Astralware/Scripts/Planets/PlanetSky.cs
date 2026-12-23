@@ -101,8 +101,12 @@ namespace Astralware.Game.Planets
 
             var viewer = _cameras[0];
             var position = viewer.transform.position;
-            var height = SunHeightAt(position);
-            var space = Mathf.InverseLerp(GroundLayer, skyHeight, planet.AltitudeAt(position));
+            var altitude = planet.AltitudeAt(position);
+
+            // En un planeta chico el horizonte queda por debajo de la horizontal: el sol se esconde más tarde.
+            var toHorizon = planet.Radius / (planet.Radius + Mathf.Max(0f, altitude));
+            var height = SunHeightAt(position) + Mathf.Sqrt(1f - toHorizon * toHorizon);
+            var space = Mathf.InverseLerp(GroundLayer, skyHeight, altitude);
             var daylight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.2f, 0.25f, height));
             var skyColor = Color.Lerp(nightColor, dayColor, daylight * (1f - space));
 
