@@ -20,6 +20,15 @@ La escena usa valores de prueba (ver `stages/etapa-3.md`); los datos siguen en `
 17. **Minería manual (§4, §6).** Alcance, ritmo y si se puede minar caminando o saltando (hoy sí).
 18. **Herido (§6).** Velocidad al arrastrarse y si una caída estando herido lo mata (hoy no: el GDD solo nombra impactos de arma o melee).
 
+## Etapa 4: nave básica
+
+19. **Salto de la nave básica (§13).** La referencia dice "No disponible (T1)"; el GDD no la exceptúa, y DECISIONS #007 cuenta con que
+    el jugador nuevo viaje a otros sistemas por titanio. Sin salto, primero tendría que fabricar otra nave.
+20. **Números de la nave básica (§4, §12, §13).** Velocidad normal y choque que la destruye. La referencia dice velocidad "baja - media"
+    y 16 slots de almacenamiento; falta confirmar que esos 16 slots son la capacidad definitiva.
+21. **Interior de la nave (§2).** Si se puede caminar por dentro, en tierra o en vuelo, o si solo se ocupan asientos.
+22. **Atropellar (§4, §12).** Qué pasa si la nave golpea a un jugador a pie. Hoy lo atraviesa.
+
 ## Bloquean fases 2 a 3
 
 1. ~~Titanio y onboarding~~: cerrada, ver DECISIONS.md #007.

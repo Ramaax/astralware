@@ -19,6 +19,9 @@ namespace Astralware.Game.Ships
     {
         private const float GearAltitude = 14f;
 
+        // Cuánto se asoma el piloto al mirar hacia atrás, para que no lo tape el respaldo, m.
+        private const float LeanDistance = 0.5f;
+
         [SerializeField] private Planet? planet;
         [SerializeField] private PlanetaryCharacter? player;
 
@@ -193,7 +196,8 @@ namespace Astralware.Game.Ships
             var look = Quaternion.Euler(-_freeLook.y, _freeLook.x, 0f);
             if (!ThirdPerson)
             {
-                pivot.SetPositionAndRotation(_body!.PilotEye.position, transform.rotation * look);
+                var lean = Mathf.Sign(_freeLook.x) * LeanDistance * Mathf.InverseLerp(70f, 150f, Mathf.Abs(_freeLook.x));
+                pivot.SetPositionAndRotation(_body!.PilotEye.position + transform.right * lean, transform.rotation * look);
                 return;
             }
 

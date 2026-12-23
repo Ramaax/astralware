@@ -56,7 +56,7 @@ namespace Astralware.Game.Tests
 
             Assert.That(Ship.State.Landed, Is.True);
             Assert.That((Ship.State.Position - before).Magnitude, Is.LessThan(0.005));
-            Assert.That(Ship.Board(), Is.False, "A 18 m no se sube");
+            Assert.That(Ship.Board(), Is.False, "A 20 m no se sube");
         }
 
         [UnityTest]

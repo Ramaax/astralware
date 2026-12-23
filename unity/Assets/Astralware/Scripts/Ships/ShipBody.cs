@@ -33,6 +33,7 @@ namespace Astralware.Game.Ships
         private Vector3[] _legAxis = Array.Empty<Vector3>();
         private Vector3[] _feetRest = Array.Empty<Vector3>();
         private Vector3[] _feetLift = Array.Empty<Vector3>();
+        private Vector3[] _feetScale = Array.Empty<Vector3>();
         private Vector3[] _flameScale = Array.Empty<Vector3>();
         private Vector3[] _flameAxis = Array.Empty<Vector3>();
         private float _gear = 1f;
@@ -89,13 +90,19 @@ namespace Astralware.Game.Ships
         public void Present(bool gearDown, float power, float deltaTime)
         {
             _gear = Mathf.MoveTowards(_gear, gearDown ? 1f : 0f, deltaTime / GearSeconds);
+
+            // Guardadas del todo no se ven: los pies son más anchos que el hueco de la panza.
+            var stowed = _gear <= 0f;
             for (var i = 0; i < legs.Length; i++)
             {
+                legs[i].gameObject.SetActive(!stowed);
                 legs[i].localScale = Stretch(_legScale[i], _legAxis[i], Mathf.Lerp(0.25f, 1f, _gear));
             }
 
             for (var i = 0; i < feet.Length; i++)
             {
+                feet[i].gameObject.SetActive(!stowed);
+                feet[i].localScale = _feetScale[i] * Mathf.Lerp(0.3f, 1f, _gear);
                 feet[i].localPosition = _feetRest[i] + _feetLift[i] * (1f - _gear);
             }
 
@@ -114,6 +121,7 @@ namespace Astralware.Game.Ships
             _legAxis = Array.ConvertAll(legs, t => LocalAxis(t, transform.up));
             _feetRest = Array.ConvertAll(feet, t => t.localPosition);
             _feetLift = Array.ConvertAll(feet, t => t.parent.InverseTransformVector(transform.up * gearTravel));
+            _feetScale = Array.ConvertAll(feet, t => t.localScale);
             _flameScale = Array.ConvertAll(flames, t => t.localScale);
             _flameAxis = Array.ConvertAll(flames, t => LocalAxis(t, transform.forward));
             SetCabinLights(false);

@@ -231,9 +231,11 @@ namespace Astralware.Game.Editor
             material.SetFloat("_Smoothness", 1f);
             material.EnableKeyword("_METALLICSPECGLOSSMAP");
             material.SetTexture("_EmissionMap", Palette("ShipT1_Emission"));
-            material.SetColor("_EmissionColor", Color.white * 2f);
+            material.SetColor("_EmissionColor", Color.white);
             material.EnableKeyword("_EMISSION");
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+
+            // Con None, URP apaga la emisión al cargar el material.
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission;
             EditorUtility.SetDirty(material);
             return material;
         }

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-23
+- Etapa 4, primera parte: nave básica T1 según la referencia de rama, con vuelo, aterrizaje, dos cámaras y destrucción por choque en una escena sin red. Ver `docs/stages/etapa-4.md`.
 - Etapa 3: integridad del traje T1, daño por caída, estado herido y minería manual, decididos por el servidor. Ver `docs/stages/etapa-3.md`.
 - Etapa 2: planeta rocoso generado por semilla (terreno, 40 yacimientos T1 y ciclo de día y noche), con escena de un jugador y en red. Ver `docs/stages/etapa-2.md`.
 - El personaje baja pendientes de hasta 45° sin despegarse del suelo.

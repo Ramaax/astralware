@@ -581,7 +581,7 @@ def build_seat(room, at, yaw, pilot):
     room.box(p(0, 0.255, 1.33), (0.18, 0.05, 0.05), "orange", r @ rot("X", -8))
 
 
-SEATS = [("Seat_Pilot", V(0, -3.62, FLOOR), 0), ("Seat_1", V(1.02, -1.75, FLOOR), -90),
+SEATS = [("Seat_Pilot", V(0, -3.74, FLOOR), 0), ("Seat_1", V(1.02, -1.75, FLOOR), -90),
          ("Seat_2", V(1.02, -0.95, FLOOR), -90), ("Seat_3", V(1.02, -0.15, FLOOR), -90)]
 
 
@@ -787,7 +787,7 @@ def main():
     objects = [make_object(p, materials, root) for p in parts]
     for name, at, yaw in SEATS:
         make_point(name, at, root, yaw)
-    make_point("Eye_Pilot", V(0, -3.72, 1.98), root)
+    make_point("Eye_Pilot", V(0, -3.95, 2.04), root)
     make_point("Nose", V(0, -LENGTH / 2, 1.1), root)
     make_point("Door_Outside", V(3.2, -2.6, 0), root, 90)
     for s, name in ((1, "Nozzle_L"), (-1, "Nozzle_R")):

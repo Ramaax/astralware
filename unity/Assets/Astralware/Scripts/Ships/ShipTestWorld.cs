@@ -17,7 +17,7 @@ namespace Astralware.Game.Ships
     /// </summary>
     public static class ShipTestWorld
     {
-        private const double ParkingDistance = 18;
+        private const double ParkingDistance = 20;
 
         /// <summary>Escena de un jugador, sin red.</summary>
         public static PlayerShip Build(RockyPlanetWorldSettings settings, Material? rampMaterial, GameObject shipPrefab, out RockyPlanetScene world)
@@ -47,8 +47,8 @@ namespace Astralware.Game.Ships
             var best = Vector3d.Zero;
             var bestUnevenness = double.MaxValue;
 
-            // Del lado izquierdo, de algo adelante a atrás: el yacimiento queda al frente y la rampa a la derecha.
-            for (var degrees = 60; degrees <= 180; degrees += 10)
+            // Del lado izquierdo, de algo adelante a algo atrás: el yacimiento queda al frente y la rampa a la derecha.
+            for (var degrees = 60; degrees <= 130; degrees += 10)
             {
                 var angle = degrees * Math.PI / 180;
                 var spot = planet.Surface.PointAt(spawn + (toDeposit * Math.Cos(angle) - right * Math.Sin(angle)) * ParkingDistance);
@@ -63,7 +63,14 @@ namespace Astralware.Game.Ships
             // De costado respecto del jugador, para que al empezar se vea entera.
             var toSpawn = Vector3d.ProjectOnPlane(spawn - best, best.Normalized).Normalized;
             var side = Vector3d.Cross(best.Normalized, toSpawn);
-            forward = (side + toSpawn * 0.6).Normalized;
+
+            // La proa, hacia el lado contrario de la rampa, que sale desde la derecha del jugador hacia atrás.
+            if (Vector3d.Dot(side, toDeposit - right) < 0)
+            {
+                side = -side;
+            }
+
+            forward = (side + toSpawn * 0.3).Normalized;
             return best;
         }
 
