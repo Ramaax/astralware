@@ -610,6 +610,7 @@ namespace Astralware.Game.Net
             else if (_movement != null)
             {
                 _state = _movement.Step(_state, input, _condition, _world, TimeManager.TickDelta);
+                PredictFallDamage();
             }
             else
             {
@@ -622,6 +623,25 @@ namespace Astralware.Game.Net
                 _metrics?.RecordTravel(Vector3d.Distance(before, _state.Position));
             }
             ApplyTransform();
+        }
+
+        /// <summary>
+        /// El cliente anticipa el daño de su propia caída con las reglas del servidor: si no, seguiría corriendo hasta que le
+        /// llegue el aviso y se vería un tirón. Es solo una predicción: cada estado del servidor la reemplaza.
+        /// </summary>
+        private void PredictFallDamage()
+        {
+            if (_survival == null || _condition != CharacterCondition.Active)
+            {
+                return;
+            }
+
+            _integrity = Mathf.Max(0, _integrity - _survival.Settings.FallDamage(_state.LandingSpeed));
+            if (_integrity == 0)
+            {
+                _condition = CharacterCondition.Downed;
+                _downedSeconds = (int)_survival.Settings.DownedDuration.TotalSeconds;
+            }
         }
 
         [Reconcile]
