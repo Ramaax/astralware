@@ -52,7 +52,6 @@ Se cambian en el inspector: `RockyPlanetBody` (planeta) y `PlanetSky` (día).
 | Generar el planeta + mallas al arrancar | ~440 + ~330 ms | sin umbral |
 
 ## Límites conocidos
-- El atardecer se corrigió después de la última prueba en Unity (se oscurecía con el sol todavía sobre el horizonte): falta verlo.
 - El jugador no ve su propia sombra: en primera persona se apaga su traje entero.
 - El cielo de día es de un color liso; la atmósfera llega con la nave (etapa 4).
 - La prueba en red fue con 22 jugadores en una sola PC, no con 100.
