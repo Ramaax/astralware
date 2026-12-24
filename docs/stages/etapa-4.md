@@ -51,9 +51,9 @@ manejo están en `ShipSettings`.
 ## Verificación
 | Criterio | Resultado |
 |---|---|
-| Se parece a la referencia y rama la aprueba | falta la aprobación de rama |
+| Se parece a la referencia y rama la aprueba | cumple: aprobada por rama el 2026-12-23 |
 | Vuela, se nivela, aterriza y explota según las reglas | cumple: 15 tests de reglas |
-| Lo mismo con la física de Unity | cumple: 19 de 19 tests PlayMode en la PC de rama (4 de la nave); falta que rama lo pruebe con teclado y ratón |
+| Lo mismo con la física de Unity | cumple: 19 de 19 tests PlayMode en la PC de rama (4 de la nave); rama la probó con teclado y ratón |
 | Posición coherente entre clientes | falta |
 | Destrucción autoritativa en red | falta |
 
