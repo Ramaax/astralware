@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-24
+- Etapa 6, segunda parte: pantalla del inventario, cajas que se abren y objetos en el suelo, en una escena sin red. Ver `docs/stages/etapa-6.md`.
 - Etapa 6, primera parte: reglas del inventario en cuadrícula, la Carga y las cajas, sin pantalla todavía. Diseño de la pantalla aprobado. Ver `docs/stages/etapa-6.md`.
 - Etapa 5, primera parte: base T1 según la referencia de rama, con entrada y salida automáticas de la nave, puerta y reaparición en una escena sin red. Ver `docs/stages/etapa-5.md`.
 

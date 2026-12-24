@@ -21,6 +21,8 @@ namespace Astralware.Game.Tests
     {
         private Scene _scene;
         private InventoryTestScene? _world;
+        private PanelSettings? _panel;
+        private RenderTexture? _display;
 
         private PlanetaryCharacter Player => _world!.Bases.World.Player;
 
@@ -44,12 +46,16 @@ namespace Astralware.Game.Tests
             }, null, Load<GameObject>("Ship/NaveBasica.prefab"), Load<GameObject>("Base/BaseT1.prefab"),
                 Load<InventoryArt>("Inventory/InventoryArt.asset"));
             yield return new WaitForSeconds(0.5f);
+            UseMockupResolution();
+            yield return Frames();
         }
 
         [UnityTearDown]
         public IEnumerator TearDown()
         {
             yield return SceneManager.UnloadSceneAsync(_scene);
+            UnityEngine.Object.Destroy(_panel);
+            UnityEngine.Object.Destroy(_display);
         }
 
         [UnityTest]
@@ -178,6 +184,17 @@ namespace Astralware.Game.Tests
         }
 
         private static T Load<T>(string name) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>("Assets/Astralware/Art/" + name);
+
+        // Las medidas se redondean a píxeles de la pantalla. La de los tests puede ser chica (640×480), donde un píxel son 3 unidades de la
+        // maqueta: se dibuja en 1920×1080, la medida de la maqueta.
+        private void UseMockupResolution()
+        {
+            var document = Screen.GetComponent<UIDocument>();
+            _display = new RenderTexture(1920, 1080, 24);
+            _panel = UnityEngine.Object.Instantiate(document.panelSettings);
+            _panel.targetTexture = _display;
+            document.panelSettings = _panel;
+        }
 
         // La disposición de los elementos se calcula recién al dibujar el cuadro.
         private static IEnumerator Frames()

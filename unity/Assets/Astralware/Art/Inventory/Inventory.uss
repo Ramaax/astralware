@@ -91,7 +91,9 @@
 
 .tabs {
     flex-direction: row;
-    margin: 14px 0;
+
+    /* Compensa el margen de las pestañas de las puntas: USS no tiene :first-child. */
+    margin: 14px -5px;
 }
 
 .tab {
@@ -108,14 +110,6 @@
     font-size: 20px;
     -unity-text-align: middle-center;
     -unity-font-definition: url("Exo2-ExtraBoldItalic.ttf");
-}
-
-.tab:first-child {
-    margin-left: 0;
-}
-
-.tab:last-child {
-    margin-right: 0;
 }
 
 .tab:hover {
@@ -224,7 +218,11 @@
     right: 3px;
     bottom: 0;
     font-size: 17px;
-    text-shadow: 0 1px 3px rgb(6, 10, 28);
+
+    /* Con la sombra sola, el blanco se pierde sobre los dibujos claros. Un borde más grueso adelgaza los números. */
+    text-shadow: 1px 1px 1px rgb(6, 10, 28);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(6, 10, 28);
 }
 
 .stand {
