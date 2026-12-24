@@ -58,6 +58,24 @@ public class ConfirmedRulesTests
         Assert.Equal(4, _data.Ships.MaxOccupants);
     }
 
+    [Theory]
+    [InlineData(1, 1, 4, 1, 1, 1)]
+    [InlineData(2, 2, 6, 2, 2, 2)]
+    [InlineData(3, 3, 8, 2, 3, 2)]
+    [InlineData(4, 4, 12, 3, 4, 3)]
+    [InlineData(5, 5, 16, 4, 5, 3)]
+    [InlineData(6, 6, 20, 5, 6, 3)]
+    [InlineData(7, 7, 24, 6, 7, 4)]
+    [InlineData(8, 8, 32, 8, 8, 4)]
+    [InlineData(9, 9, 40, 10, 9, 4)]
+    [InlineData(10, 10, 50, 12, 10, 4)]
+    public void Bases_GDD_9(int tier, int doors, int boxes, int parking, int turrets, int processor)
+    {
+        var t = _data.Bases.Tiers[tier - 1];
+        Assert.Equal((doors, boxes, parking, turrets, processor), (t.Doors, t.Boxes, t.ParkingSlots, t.Turrets, t.MaxProcessorTier));
+        Assert.Equal(4, _data.Bases.Tanks);
+    }
+
     [Fact]
     public void Objetos_tirados_desaparecen_a_los_20_minutos_GDD_8()
     {
