@@ -182,8 +182,8 @@ def build_dome(hull, glass):
         if i not in gate and i != 12:
             drum_panel(hull, i, 0, 0, 1, 0.1, 0.95, "orange" if i % 6 == 3 else "grey", 0.25, 0.0)
             if i in (3, 21):
-                continue
-            if i % 5 == 2:
+                pass        # llevan el emblema y la placa de servicio, más abajo
+            elif i % 5 == 2:
                 drum_panel(hull, i, 1, 0.02, 0.98, 0.02, 0.36, "white")
                 drum_panel(hull, i, 1, 0.02, 0.98, 0.36, 0.98, "white")
             else:

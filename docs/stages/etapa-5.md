@@ -3,7 +3,7 @@
 Estado: **en curso**. Modelo aprobado por rama (DECISIONS #019). Primera parte, sin red: integrada en Unity, en prueba.
 
 ## Modelo
-- Exterior según `art/base/referencia-bases-t1-t3.png` (DECISIONS #018). 33.588 triángulos con el interior.
+- Exterior según `art/base/referencia-bases-t1-t3.png` (DECISIONS #018). 33.648 triángulos con el interior.
 - La escala sale de la nave básica: tiene que entrar volando por el arco y poder girar adentro.
 
 | Medida | Valor |
