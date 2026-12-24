@@ -1,6 +1,6 @@
 # Etapa 5: base nivel 1
 
-Estado: **en curso**. Modelo aprobado por rama (DECISIONS #019). Primera parte, sin red: integrada en Unity, en prueba.
+Estado: **en curso**. Modelo aprobado por rama (DECISIONS #019). Primera parte, sin red: integrada en Unity, falta que rama la pruebe.
 
 ## Modelo
 - Exterior según `art/base/referencia-bases-t1-t3.png` (DECISIONS #018). 33.648 triángulos con el interior.
@@ -38,6 +38,12 @@ Escena `Etapa5_Base`: la de la etapa 4 con dos bases T1 flotando a 700 m, la del
 Valores de prueba: distancias de la maniobra (100, 75 y 130 m), alcance de la puerta (2,6 m), altura y separación de las bases.
 
 Cajas, tanques, mesa, sección de traje, torreta y lugar del procesador se ven y se chocan, pero todavía no hacen nada.
+
+## Verificación
+- Reglas: 137 tests, con la tabla del GDD §9 bloqueada en `ConfirmedRulesTests`.
+- PlayMode en la PC de rama, Unity 6000.7.1f1: 6 de 6 de la base y 19 de 19 de las etapas anteriores.
+- Para probarla: abrir `Assets/Astralware/Scenes/Etapa5_Base.unity` y dar Play. El prefab y la escena se rehacen desde el menú
+  Astralware, Etapa 5.
 
 ## Falta
 - Varios jugadores en red, con acceso para el equipo cuando existan los equipos.
