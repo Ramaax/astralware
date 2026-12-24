@@ -25,7 +25,8 @@ namespace Astralware.Game.Ships
         private readonly BoxCollider[] _boxes;
         private readonly Vector3[] _boxPositions;
         private readonly Quaternion[] _boxRotations;
-        private readonly int _mask = ~(1 << UnityMotorWorld.CharacterLayer);
+        private readonly int _contactMask = ~(1 << UnityMotorWorld.CharacterLayer);
+        private readonly int _rayMask = ~((1 << UnityMotorWorld.CharacterLayer) | (1 << UnityMotorWorld.ShipBarrierLayer));
         private readonly RaycastHit[] _hits = new RaycastHit[16];
         private readonly Collider[] _overlaps = new Collider[32];
         private readonly Vector3[] _supports = new Vector3[SupportCount];
@@ -101,7 +102,7 @@ namespace Astralware.Game.Ships
                     var box = _boxes[i];
                     var boxRotation = rotation * _boxRotations[i];
                     var center = position + rotation * _boxPositions[i] + boxRotation * box.center;
-                    var count = Physics.OverlapBoxNonAlloc(center, box.size * 0.5f, _overlaps, boxRotation, _mask, QueryTriggerInteraction.Ignore);
+                    var count = Physics.OverlapBoxNonAlloc(center, box.size * 0.5f, _overlaps, boxRotation, _contactMask, QueryTriggerInteraction.Ignore);
                     for (var hit = 0; hit < count; hit++)
                     {
                         var other = _overlaps[hit];
@@ -153,7 +154,7 @@ namespace Astralware.Game.Ships
         /// <summary>Distancia al primer obstáculo que no sea la propia nave.</summary>
         public bool Raycast(Vector3 origin, Vector3 direction, float range, out float distance)
         {
-            var count = Physics.RaycastNonAlloc(origin, direction, _hits, range, _mask, QueryTriggerInteraction.Ignore);
+            var count = Physics.RaycastNonAlloc(origin, direction, _hits, range, _rayMask, QueryTriggerInteraction.Ignore);
             distance = float.MaxValue;
             for (var i = 0; i < count; i++)
             {

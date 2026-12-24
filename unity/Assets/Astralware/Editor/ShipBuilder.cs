@@ -25,7 +25,6 @@ namespace Astralware.Game.Editor
 
         private const string Folder = "Assets/Astralware/Art/Ship";
         private const string ModelPath = Folder + "/ShipT1.fbx";
-        private const string LitShader = "Universal Render Pipeline/Lit";
 
         // Cajas de colisión: centro (derecha, arriba, adelante), tamaño e inclinación hacia el costado. Las de x > 0 se copian al
         // otro lado. Medidas de build_ship.py.
@@ -52,7 +51,8 @@ namespace Astralware.Game.Editor
         public static void BuildPrefab()
         {
             AssetDatabase.Refresh();
-            ImportModel();
+            LowPolyAssets.ImportModel(ModelPath);
+            LowPolyAssets.ImportPalettes(Folder, "ShipT1");
             var root = new GameObject("NaveBasica");
             try
             {
@@ -83,33 +83,6 @@ namespace Astralware.Game.Editor
             RockyPlanetSceneBuilder.Save(scene, SoloScenePath, "4");
         }
 
-        private static void ImportModel()
-        {
-            var importer = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
-            importer.materialImportMode = ModelImporterMaterialImportMode.None;
-            importer.animationType = ModelImporterAnimationType.None;
-            importer.importAnimation = false;
-            importer.importCameras = false;
-            importer.importLights = false;
-            importer.importBlendShapes = false;
-            importer.preserveHierarchy = true;
-            importer.SaveAndReimport();
-            ImportPalette("ShipT1_Color", true);
-            ImportPalette("ShipT1_Metallic", false);
-            ImportPalette("ShipT1_Emission", true);
-        }
-
-        private static void ImportPalette(string name, bool sRgb)
-        {
-            var importer = (TextureImporter)AssetImporter.GetAtPath($"{Folder}/{name}.png");
-            importer.sRGBTexture = sRgb;
-            importer.mipmapEnabled = false;
-            importer.filterMode = FilterMode.Point;
-            importer.wrapMode = TextureWrapMode.Clamp;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
-            importer.SaveAndReimport();
-        }
-
         private static void Assemble(GameObject root)
         {
             var visual = new GameObject("Visual").transform;
@@ -117,15 +90,15 @@ namespace Astralware.Game.Editor
             var pivot = new GameObject("Pivot").transform;
             pivot.SetParent(visual, false);
             var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath), pivot);
-            if (Find(model, "Nose").position.z < 0f)
+            if (LowPolyAssets.Find(model, "Nose").position.z < 0f)
             {
                 pivot.localRotation = Quaternion.Euler(0f, 180f, 0f);
             }
 
-            var body = BodyMaterial();
-            var glass = GlassMaterial();
-            var engine = GlowMaterial("ShipT1_Engine", new Color(1f, 0.62f, 0.2f), false);
-            var flame = GlowMaterial("ShipT1_Flame", new Color(1f, 0.42f, 0.08f, 0.45f), true);
+            var body = LowPolyAssets.BodyMaterial(Folder, "ShipT1");
+            var glass = LowPolyAssets.GlassMaterial(Folder, "ShipT1_Glass");
+            var engine = LowPolyAssets.GlowMaterial(Folder, "ShipT1_Engine", new Color(1f, 0.62f, 0.2f), false);
+            var flame = LowPolyAssets.GlowMaterial(Folder, "ShipT1_Flame", new Color(1f, 0.42f, 0.08f, 0.45f), true);
             var bounds = new Bounds(Vector3.up, Vector3.zero);
             foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>())
             {
@@ -144,8 +117,8 @@ namespace Astralware.Game.Editor
             }
 
             CheckSize(bounds);
-            var legs = Names().Select(n => Find(model, "GearLeg_" + n)).ToArray();
-            var feet = Names().Select(n => Find(model, "GearFoot_" + n)).ToArray();
+            var legs = Names().Select(n => LowPolyAssets.Find(model, "GearLeg_" + n)).ToArray();
+            var feet = Names().Select(n => LowPolyAssets.Find(model, "GearFoot_" + n)).ToArray();
 
             // Izquierda y derecha se miden, por si la importación espejó el modelo.
             if (feet[0].position.x > feet[1].position.x)
@@ -156,12 +129,12 @@ namespace Astralware.Game.Editor
             root.AddComponent<ShipBody>().Configure(
                 visual.gameObject,
                 AddColliders(visual),
-                Find(model, "Eye_Pilot"),
-                Find(model, "Door_Outside"),
+                LowPolyAssets.Find(model, "Eye_Pilot"),
+                LowPolyAssets.Find(model, "Door_Outside"),
                 AddCabinLights(visual),
                 legs,
                 feet,
-                new[] { Find(model, "Flame_L"), Find(model, "Flame_R") },
+                new[] { LowPolyAssets.Find(model, "Flame_L"), LowPolyAssets.Find(model, "Flame_R") },
                 feet.Select(f => new Vector3(f.position.x, 0f, f.position.z)).ToArray());
         }
 
@@ -220,79 +193,6 @@ namespace Astralware.Game.Editor
             }
 
             return group;
-        }
-
-        private static Material BodyMaterial()
-        {
-            var material = Load("ShipT1", LitShader);
-            material.SetTexture("_BaseMap", Palette("ShipT1_Color"));
-            material.SetColor("_BaseColor", Color.white);
-            material.SetTexture("_MetallicGlossMap", Palette("ShipT1_Metallic"));
-            material.SetFloat("_Smoothness", 1f);
-            material.EnableKeyword("_METALLICSPECGLOSSMAP");
-            material.SetTexture("_EmissionMap", Palette("ShipT1_Emission"));
-            material.SetColor("_EmissionColor", Color.white);
-            material.EnableKeyword("_EMISSION");
-
-            // Con None, URP apaga la emisión al cargar el material.
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission;
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
-        // Solo tiene caras hacia afuera: desde la cabina no se ve y no oscurece la vista.
-        private static Material GlassMaterial()
-        {
-            var material = Load("ShipT1_Glass", LitShader);
-            material.SetColor("_BaseColor", new Color(0.04f, 0.04f, 0.09f, 0.86f));
-            material.SetFloat("_Smoothness", 0.92f);
-            material.SetFloat("_Metallic", 0.1f);
-            MakeTransparent(material, false);
-            return material;
-        }
-
-        private static Material GlowMaterial(string name, Color color, bool additive)
-        {
-            var material = Load(name, "Universal Render Pipeline/Unlit");
-            material.SetColor("_BaseColor", color);
-            if (additive)
-            {
-                MakeTransparent(material, true);
-                material.SetFloat("_Cull", (float)CullMode.Off);
-            }
-
-            EditorUtility.SetDirty(material);
-            return material;
-        }
-
-        private static void MakeTransparent(Material material, bool additive)
-        {
-            material.SetFloat("_Surface", 1f);
-            material.SetFloat("_Blend", additive ? 2f : 0f);
-            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            material.SetFloat("_DstBlend", (float)(additive ? BlendMode.One : BlendMode.OneMinusSrcAlpha));
-            material.SetFloat("_ZWrite", 0f);
-            material.SetOverrideTag("RenderType", "Transparent");
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.renderQueue = (int)RenderQueue.Transparent;
-            EditorUtility.SetDirty(material);
-        }
-
-        private static Material Load(string name, string shader) => RockyPlanetSceneBuilder.LoadOrCreate($"{Folder}/{name}.mat", shader);
-
-        private static Texture2D Palette(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>($"{Folder}/{name}.png");
-
-        private static Transform Find(GameObject model, string name)
-        {
-            foreach (var t in model.GetComponentsInChildren<Transform>())
-            {
-                if (t.name == name)
-                {
-                    return t;
-                }
-            }
-
-            throw new InvalidOperationException($"Falta la pieza {name} en {ModelPath}");
         }
     }
 }

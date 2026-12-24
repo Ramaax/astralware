@@ -50,12 +50,13 @@ namespace Astralware.Core.Data
                 Read("suits.json"),
                 Read("storage.json"),
                 Read("character.json"),
-                Read("ships.json"));
+                Read("ships.json"),
+                Read("bases.json"));
         }
 
         /// <summary>Carga a partir del contenido JSON de cada archivo.</summary>
         public static BalanceData Load(string universeJson, string resourcesJson, string suitsJson, string storageJson, string characterJson,
-            string shipsJson)
+            string shipsJson, string basesJson)
         {
             var universe = Parse<UniverseData>(universeJson, "universe.json");
             var resources = Parse<ResourcesData>(resourcesJson, "resources.json");
@@ -63,6 +64,7 @@ namespace Astralware.Core.Data
             var storage = Parse<StorageData>(storageJson, "storage.json");
             var character = Parse<CharacterData>(characterJson, "character.json");
             var ships = Parse<ShipsData>(shipsJson, "ships.json");
+            var bases = Parse<BasesData>(basesJson, "bases.json");
 
             ValidateStatusKeys(universe, "universe.json", new[]
             {
@@ -99,10 +101,13 @@ namespace Astralware.Core.Data
             ValidatePendingIsNull(ships, "ships.json", "basicCruiseSpeed", ships.BasicCruiseSpeed);
             ValidatePendingIsNull(ships, "ships.json", "destroyImpactSpeed", ships.DestroyImpactSpeed);
 
+            ValidateStatusKeys(bases, "bases.json", new[] { "tanks", "doors", "boxes", "parkingSlots", "turrets", "maxProcessorTier" });
+
             ValidateTiers(resources.Tiers.Select(t => t.Tier), 4, "resources.json");
             ValidateTiers(suits.Tiers.Select(t => t.Tier), 10, "suits.json");
+            ValidateTiers(bases.Tiers.Select(t => t.Tier), 10, "bases.json");
 
-            return new BalanceData(universe, resources, suits, storage, character, ships);
+            return new BalanceData(universe, resources, suits, storage, character, ships, bases);
         }
 
         private static T Parse<T>(string json, string file) where T : class

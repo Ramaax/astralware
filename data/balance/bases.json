@@ -1,0 +1,28 @@
+{
+  "source": "GDD §9",
+  "status": {
+    "tanks": "confirmed",
+    "doors": "confirmed",
+    "boxes": "confirmed",
+    "parkingSlots": "confirmed",
+    "turrets": "confirmed",
+    "maxProcessorTier": "confirmed"
+  },
+  "notes": [
+    "tanks: petróleo, combustible T2, combustible T3 y carbono refinado, desde T1.",
+    "parkingSlots: la referencia visual de rama dice 3 naves en T2 y 5 en T3; aquí manda el GDD hasta que lo decida (OPEN_QUESTIONS #23)."
+  ],
+  "tanks": 4,
+  "tiers": [
+    { "tier": 1, "doors": 1, "boxes": 4, "parkingSlots": 1, "turrets": 1, "maxProcessorTier": 1 },
+    { "tier": 2, "doors": 2, "boxes": 6, "parkingSlots": 2, "turrets": 2, "maxProcessorTier": 2 },
+    { "tier": 3, "doors": 3, "boxes": 8, "parkingSlots": 2, "turrets": 3, "maxProcessorTier": 2 },
+    { "tier": 4, "doors": 4, "boxes": 12, "parkingSlots": 3, "turrets": 4, "maxProcessorTier": 3 },
+    { "tier": 5, "doors": 5, "boxes": 16, "parkingSlots": 4, "turrets": 5, "maxProcessorTier": 3 },
+    { "tier": 6, "doors": 6, "boxes": 20, "parkingSlots": 5, "turrets": 6, "maxProcessorTier": 3 },
+    { "tier": 7, "doors": 7, "boxes": 24, "parkingSlots": 6, "turrets": 7, "maxProcessorTier": 4 },
+    { "tier": 8, "doors": 8, "boxes": 32, "parkingSlots": 8, "turrets": 8, "maxProcessorTier": 4 },
+    { "tier": 9, "doors": 9, "boxes": 40, "parkingSlots": 10, "turrets": 9, "maxProcessorTier": 4 },
+    { "tier": 10, "doors": 10, "boxes": 50, "parkingSlots": 12, "turrets": 10, "maxProcessorTier": 4 }
+  ]
+}

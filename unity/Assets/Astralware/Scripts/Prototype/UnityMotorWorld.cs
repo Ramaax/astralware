@@ -16,6 +16,9 @@ namespace Astralware.Game.Prototype
         /// <summary>Capa de los personajes.</summary>
         public const int CharacterLayer = 2;
 
+        /// <summary>Capa de lo que frena a las naves y deja pasar a pie: la entrada de una base ajena.</summary>
+        public const int ShipBarrierLayer = 3;
+
         // El sondeo de suelo arranca por encima de los pies para detectar el suelo aunque estén algo hundidos.
         private const float ProbeLift = 1f;
         private const float ProbeRange = 0.5f;
@@ -26,7 +29,7 @@ namespace Astralware.Game.Prototype
         private readonly Transform _planet;
         private readonly CapsuleCollider _body;
         private readonly float _radius;
-        private readonly int _mask = ~(1 << CharacterLayer);
+        private readonly int _mask = ~((1 << CharacterLayer) | (1 << ShipBarrierLayer));
         private readonly RaycastHit[] _hits = new RaycastHit[16];
         private readonly Collider[] _overlaps = new Collider[16];
 
