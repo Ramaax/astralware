@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2026-12-24
-- Etapa 5, primer paso: modelo de la base T1 según la referencia de rama, todavía sin integrar en Unity. Ver `docs/stages/etapa-5.md`.
+- Etapa 5, primera parte: base T1 según la referencia de rama, con entrada y salida automáticas de la nave, puerta y reaparición en una escena sin red. Ver `docs/stages/etapa-5.md`.
 
 ## 2026-12-23
 - Etapa 4, primera parte: nave básica T1 según la referencia de rama, con vuelo, aterrizaje, dos cámaras y destrucción por choque en una escena sin red. Ver `docs/stages/etapa-4.md`.

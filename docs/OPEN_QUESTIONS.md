@@ -33,8 +33,15 @@ La escena usa valores de prueba (ver `stages/etapa-3.md`); los datos siguen en `
 23. **Estacionamiento de las bases T2 y T3 (§9).** La referencia de rama dice "hasta 3 naves" y "hasta 5 naves"; el GDD dice 2 y 2.
     No afecta a la base T1, que tiene 1 en los dos.
 24. **Energía de la base (§9).** La referencia nombra "energía base"; el GDD solo define energía para las instalaciones de los planetas.
-25. **Caerse de la base (§9).** El GDD no dice qué pasa si un jugador a pie salta fuera de la cubierta.
+25. **Caerse de la base (§9).** El GDD no dice qué pasa si un jugador a pie salta fuera de la cubierta. Hoy cae al planeta, muere por
+    la caída y reaparece en la base.
 26. **Caja del mercado (§18).** Es una caja exclusiva de la base, aparte de las 4. Todavía no tiene lugar en el modelo.
+27. **Salida de la base (§9).** El GDD define solo la entrada automática. Hoy la salida también es automática, al pedir subir.
+28. **Volver con el estacionamiento lleno (§9).** La nave queda flotando afuera, pero "acceso solo mediante nave" no dice cómo entra a pie
+    el piloto. No pasa en la prueba, que tiene una sola nave.
+29. **Entrar a una base ajena (§16).** Falta definir cómo entran los atacantes. Hoy la entrada ajena frena a naves y personajes.
+30. **Pedir la nave (§12).** Desde qué lugar de la base se pide, si tarda y qué pasa si hay alguien a bordo. Hoy se pide desde la sala
+    o el fondo del hangar, llega al instante y con alguien a bordo no se puede.
 
 ## Bloquean fases 2 a 3
 
