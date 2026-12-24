@@ -225,8 +225,12 @@ namespace Astralware.Core.Inventory
             return true;
         }
 
-        /// <summary>Si el ítem entra con su esquina superior izquierda en esa celda: hacen falta todas sus celdas libres.</summary>
-        public bool Fits(ItemDefinition item, int column, int row) => item.Kind == Accepts && IsFree(item, column, row, 0);
+        /// <summary>
+        /// Si el ítem entra con su esquina superior izquierda en esa celda: hacen falta todas sus celdas libres. No cuenta las que
+        /// ocupa <paramref name="movingStackId"/>, la pila que se está moviendo.
+        /// </summary>
+        public bool Fits(ItemDefinition item, int column, int row, int movingStackId = 0) =>
+            item.Kind == Accepts && IsFree(item, column, row, movingStackId);
 
         private bool IsFree(ItemDefinition item, int column, int row, int ignoredStackId) =>
             column >= 0 && row >= 0 && column <= Columns - item.Columns && row <= Rows - item.Rows

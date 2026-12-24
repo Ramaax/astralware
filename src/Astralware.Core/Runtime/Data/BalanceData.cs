@@ -30,9 +30,12 @@ namespace Astralware.Core.Data
         /// <summary>bases.json</summary>
         public BasesData Bases { get; }
 
+        /// <summary>items.json</summary>
+        public ItemsData Items { get; }
+
         /// <summary>Crea el conjunto de datos.</summary>
         public BalanceData(UniverseData universe, ResourcesData resources, SuitsData suits, StorageData storage, CharacterData character,
-            ShipsData ships, BasesData bases)
+            ShipsData ships, BasesData bases, ItemsData items)
         {
             Universe = universe;
             Resources = resources;
@@ -41,6 +44,7 @@ namespace Astralware.Core.Data
             Character = character;
             Ships = ships;
             Bases = bases;
+            Items = items;
         }
     }
 
@@ -189,6 +193,35 @@ namespace Astralware.Core.Data
 
         /// <summary>Velocidad de choque que destruye la nave, m/s. Pendiente.</summary>
         public double? DestroyImpactSpeed { get; set; }
+    }
+
+    /// <summary>Ítems que ocupan lugar en el inventario (GDD §8).</summary>
+    public sealed class ItemsData : DataFile
+    {
+        /// <summary>Un elemento por ítem.</summary>
+        public List<ItemData> Items { get; set; } = new List<ItemData>();
+    }
+
+    /// <summary>Tamaño y límite de pila de un ítem.</summary>
+    public sealed class ItemData
+    {
+        /// <summary>Identificador.</summary>
+        public string Id { get; set; } = "";
+
+        /// <summary>Nombre para mostrar.</summary>
+        public string Name { get; set; } = "";
+
+        /// <summary>Ancho en celdas.</summary>
+        public int Columns { get; set; }
+
+        /// <summary>Alto en celdas.</summary>
+        public int Rows { get; set; }
+
+        /// <summary>Unidades por pila. Null en los materiales, que usan la de su tier.</summary>
+        public int? MaxStack { get; set; }
+
+        /// <summary>Tier de recurso, solo en los materiales.</summary>
+        public int? ResourceTier { get; set; }
     }
 
     /// <summary>Bases espaciales (GDD §9).</summary>

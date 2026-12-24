@@ -51,12 +51,13 @@ namespace Astralware.Core.Data
                 Read("storage.json"),
                 Read("character.json"),
                 Read("ships.json"),
-                Read("bases.json"));
+                Read("bases.json"),
+                Read("items.json"));
         }
 
         /// <summary>Carga a partir del contenido JSON de cada archivo.</summary>
         public static BalanceData Load(string universeJson, string resourcesJson, string suitsJson, string storageJson, string characterJson,
-            string shipsJson, string basesJson)
+            string shipsJson, string basesJson, string itemsJson)
         {
             var universe = Parse<UniverseData>(universeJson, "universe.json");
             var resources = Parse<ResourcesData>(resourcesJson, "resources.json");
@@ -65,6 +66,7 @@ namespace Astralware.Core.Data
             var character = Parse<CharacterData>(characterJson, "character.json");
             var ships = Parse<ShipsData>(shipsJson, "ships.json");
             var bases = Parse<BasesData>(basesJson, "bases.json");
+            var items = Parse<ItemsData>(itemsJson, "items.json");
 
             ValidateStatusKeys(universe, "universe.json", new[]
             {
@@ -104,11 +106,13 @@ namespace Astralware.Core.Data
 
             ValidateStatusKeys(bases, "bases.json", new[] { "tanks", "doors", "boxes", "parkingSlots", "turrets", "maxProcessorTier" });
 
+            ValidateStatusKeys(items, "items.json", new[] { "columns", "rows", "maxStack", "resourceTier" });
+
             ValidateTiers(resources.Tiers.Select(t => t.Tier), 4, "resources.json");
             ValidateTiers(suits.Tiers.Select(t => t.Tier), 10, "suits.json");
             ValidateTiers(bases.Tiers.Select(t => t.Tier), 10, "bases.json");
 
-            return new BalanceData(universe, resources, suits, storage, character, ships, bases);
+            return new BalanceData(universe, resources, suits, storage, character, ships, bases, items);
         }
 
         private static T Parse<T>(string json, string file) where T : class

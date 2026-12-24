@@ -35,6 +35,13 @@ namespace Astralware.Game.Prototype
                 return;
             }
 
+            if (_character.InterfaceOpen)
+            {
+                _character.SetInput(Vector2.zero, Vector2.zero, false, false, false);
+                _character.SetMining(false);
+                return;
+            }
+
             if (keyboard.escapeKey.wasPressedThisFrame)
             {
                 Cursor.lockState = CursorLockMode.None;

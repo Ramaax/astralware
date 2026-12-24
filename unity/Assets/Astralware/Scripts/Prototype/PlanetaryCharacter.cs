@@ -56,6 +56,12 @@ namespace Astralware.Game.Prototype
         /// <summary>Si va en una nave: no camina, y su posición y su cámara las lleva la nave.</summary>
         public bool IsAboard => _aboard;
 
+        /// <summary>Si hay una pantalla abierta: el teclado y el ratón son de ella, no del personaje.</summary>
+        public bool InterfaceOpen { get; set; }
+
+        /// <summary>Huecos de placa del traje.</summary>
+        public int PlateSlots => _survival != null ? _survival.Settings.PlateSlots : 0;
+
         /// <summary>Punto de la cámara.</summary>
         public Transform? CameraPivot => cameraPivot;
 
