@@ -1,0 +1,363 @@
+/* Pantalla del inventario, según la maqueta aprobada (DECISIONS #023). Medidas en píxeles de 1920x1080. */
+
+.screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(9, 14, 40, 0.62);
+    color: rgb(241, 245, 255);
+    font-size: 16px;
+    -unity-font-definition: url("Exo2-Bold.ttf");
+}
+
+.screen Label {
+    margin: 0;
+    padding: 0;
+}
+
+.stage {
+    width: 1920px;
+    height: 1080px;
+    flex-shrink: 0;
+}
+
+.row {
+    position: absolute;
+    left: 206px;
+    top: 64px;
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.box-slot {
+    width: 536px;
+    margin-right: 28px;
+}
+
+.column {
+    width: 380px;
+    margin-left: 28px;
+}
+
+.panel {
+    padding: 0 18px;
+    background-color: rgba(15, 26, 62, 0.93);
+    border-width: 2px;
+    border-color: rgb(95, 143, 220);
+    border-radius: 14px;
+}
+
+.panel--box {
+    border-color: rgb(255, 138, 36);
+}
+
+.panel--inventory {
+    width: 536px;
+}
+
+.panel--suit {
+    padding: 20px 18px 18px 18px;
+}
+
+.panel--backpack {
+    margin-top: 18px;
+    padding-bottom: 18px;
+}
+
+.header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+}
+
+.title {
+    font-size: 24px;
+    -unity-font-definition: url("Exo2-ExtraBoldItalic.ttf");
+}
+
+.panel--backpack > .title {
+    height: 56px;
+    -unity-text-align: middle-left;
+}
+
+.cells {
+    font-size: 18px;
+}
+
+.tabs {
+    flex-direction: row;
+
+    /* Compensa el margen de las pestañas de las puntas: USS no tiene :first-child. */
+    margin: 14px -5px;
+}
+
+.tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 46px;
+    margin: 0 5px;
+    padding: 0;
+    background-color: rgb(31, 53, 104);
+    border-width: 2px;
+    border-color: rgb(95, 143, 220);
+    border-radius: 8px;
+    color: rgb(241, 245, 255);
+    font-size: 20px;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("Exo2-ExtraBoldItalic.ttf");
+}
+
+.tab:hover {
+    background-color: rgb(44, 74, 134);
+}
+
+.tab--selected,
+.tab--selected:hover {
+    background-color: rgb(255, 138, 36);
+    border-color: rgb(255, 138, 36);
+    color: rgb(20, 24, 44);
+}
+
+.page {
+    height: 250px;
+}
+
+.actions {
+    flex-direction: row;
+    align-items: center;
+    height: 62px;
+}
+
+.action {
+    height: 44px;
+    margin: 0 10px 0 0;
+    padding: 0 18px;
+    background-color: rgb(31, 53, 104);
+    border-width: 0;
+    border-radius: 6px;
+    color: rgb(241, 245, 255);
+    -unity-text-align: middle-center;
+}
+
+.action:hover {
+    background-color: rgb(44, 74, 134);
+}
+
+.grid {
+    background-color: rgb(12, 21, 52);
+}
+
+.grid--plain {
+    align-self: center;
+    border-width: 2px;
+    border-color: rgb(59, 91, 158);
+    border-radius: 10px;
+}
+
+.shadow {
+    position: absolute;
+    left: 17%;
+    top: 17%;
+    right: 17%;
+    bottom: 17%;
+}
+
+.fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.mark {
+    position: absolute;
+    border-width: 3px;
+    border-color: rgb(143, 230, 255);
+    border-radius: 6px;
+    background-color: rgba(111, 214, 255, 0.3);
+}
+
+.mark--invalid {
+    border-color: rgb(255, 106, 92);
+    background-color: rgba(255, 70, 60, 0.3);
+}
+
+.item {
+    position: absolute;
+    background-color: rgb(30, 51, 102);
+    border-width: 2px;
+    border-color: rgb(77, 116, 187);
+    border-radius: 6px;
+}
+
+.item:hover {
+    background-color: rgb(42, 70, 132);
+    border-color: rgb(169, 204, 255);
+}
+
+.item--dragged {
+    opacity: 0.3;
+}
+
+.item__image {
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    right: 2px;
+    bottom: 2px;
+}
+
+.units {
+    position: absolute;
+    right: 3px;
+    bottom: 0;
+    font-size: 17px;
+
+    /* Con la sombra sola, el blanco se pierde sobre los dibujos claros. Un borde más grueso adelgaza los números. */
+    text-shadow: 1px 1px 1px rgb(6, 10, 28);
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(6, 10, 28);
+}
+
+.stand {
+    height: 500px;
+    align-items: center;
+}
+
+.disc {
+    position: absolute;
+    bottom: 0;
+    width: 250px;
+    height: 46px;
+    border-width: 3px;
+    border-color: rgb(111, 214, 255);
+    border-radius: 50%;
+    background-color: rgb(29, 60, 124);
+}
+
+.character {
+    position: absolute;
+    bottom: 16px;
+    width: 240px;
+    height: 478px;
+}
+
+.plates {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 14px;
+    font-size: 18px;
+}
+
+.plates__icons {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.plate {
+    width: 29px;
+    height: 34px;
+    margin-right: 5px;
+    border-width: 2px;
+    border-color: rgb(95, 143, 220);
+    border-radius: 5px;
+    background-color: rgb(12, 21, 52);
+}
+
+.backpack__slot {
+    align-self: center;
+    width: 124px;
+    height: 124px;
+    align-items: center;
+    justify-content: center;
+    border-width: 3px;
+    border-color: rgb(109, 147, 220);
+    border-radius: 10px;
+    background-color: rgb(12, 21, 52);
+}
+
+.backpack__icon {
+    width: 70px;
+    height: 70px;
+}
+
+.quickbar {
+    position: absolute;
+    left: 640px;
+    bottom: 28px;
+    flex-direction: row;
+}
+
+.slot {
+    width: 73px;
+    height: 73px;
+    margin-right: 8px;
+    border-width: 2px;
+    border-color: rgb(95, 143, 220);
+    border-radius: 8px;
+    background-color: rgba(15, 26, 62, 0.93);
+}
+
+.slot--target {
+    border-color: rgb(143, 230, 255);
+    background-color: rgb(44, 95, 150);
+}
+
+.slot__key {
+    position: absolute;
+    left: 5px;
+    top: 0;
+    color: rgb(255, 178, 94);
+}
+
+.slot__image {
+    position: absolute;
+    left: 13px;
+    top: 9px;
+    width: 48px;
+    height: 48px;
+}
+
+.slot__image--missing {
+    opacity: 0.3;
+}
+
+.message {
+    position: absolute;
+    left: 1320px;
+    bottom: 34px;
+    width: 394px;
+    white-space: normal;
+    background-color: rgb(241, 245, 255);
+    border-radius: 8px;
+    color: rgb(17, 26, 60);
+    font-size: 17px;
+}
+
+.screen .message {
+    padding: 14px 18px;
+}
+
+.ghost {
+    position: absolute;
+    opacity: 0.9;
+}
+
+.ghost__hint {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    background-color: rgb(241, 245, 255);
+    border-radius: 6px;
+    color: rgb(17, 26, 60);
+}
+
+.screen .ghost__hint {
+    padding: 5px 12px;
+}

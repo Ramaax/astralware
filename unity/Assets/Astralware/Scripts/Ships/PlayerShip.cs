@@ -133,7 +133,7 @@ namespace Astralware.Game.Ships
         }
 
         /// <summary>Si el jugador está a pie, al lado de la nave posada.</summary>
-        public bool CanBoard => !Destroyed && !PlayerAboard && _current.Landed && player != null && _world != null
+        public bool CanBoard => !Destroyed && !PlayerAboard && _current.Landed && player != null && !player.InterfaceOpen && _world != null
             && _world.DistanceTo(player.transform.position + player.transform.up) <= boardDistance;
 
         /// <summary>Sube al jugador como piloto. Falso si no puede.</summary>

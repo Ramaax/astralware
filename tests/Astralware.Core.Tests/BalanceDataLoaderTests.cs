@@ -69,7 +69,7 @@ public class BalanceDataLoaderTests
     {
         var dir = TestData.CopyToTemp();
         var path = Path.Combine(dir, "storage.json");
-        File.WriteAllText(path, File.ReadAllText(path).Replace("\"notes\": [],", "\"notes\": [], \"inventado\": 1,"));
+        File.WriteAllText(path, File.ReadAllText(path).Replace("\"notes\": [", "\"inventado\": 1, \"notes\": ["));
 
         Assert.Throws<BalanceDataException>(() => BalanceDataLoader.LoadFromDirectory(dir));
     }

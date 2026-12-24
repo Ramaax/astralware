@@ -43,6 +43,13 @@ La escena usa valores de prueba (ver `stages/etapa-3.md`); los datos siguen en `
 30. **Pedir la nave (§12).** Desde qué lugar de la base se pide, si tarda y qué pasa si hay alguien a bordo. Hoy se pide desde la sala
     o el fondo del hangar, llega al instante y con alguien a bordo no se puede.
 
+## Inventario (etapa 6)
+
+31. **Traje e inventario (§7).** El GDD agranda el inventario con cada tier de traje. Con las mochilas (DECISIONS #022) falta decidir
+    si el traje lo sigue agrandando.
+32. **Rendimiento de la roca en bruto (§4, §8, §12).** Cuánto material refinado da cada roca y cuánto tarda en salir del yacimiento
+    (DECISIONS #021).
+
 ## Bloquean fases 2 a 3
 
 1. ~~Titanio y onboarding~~: cerrada, ver DECISIONS.md #007.

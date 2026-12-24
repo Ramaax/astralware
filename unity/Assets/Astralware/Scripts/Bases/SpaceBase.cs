@@ -71,11 +71,11 @@ namespace Astralware.Game.Bases
         public bool DoorOpen => _authority != null && _authority.OpenDoors[RoomDoor];
 
         /// <summary>Si el jugador puede abrir o cerrar la puerta desde donde está.</summary>
-        public bool CanUseDoor => _authority != null && PlayerInside && _authority.HasAccess(playerId)
+        public bool CanUseDoor => _authority != null && PlayerInside && !player!.InterfaceOpen && _authority.HasAccess(playerId)
             && Vector3.Distance(Local(player!.transform.position), _body!.DoorPoint) <= doorReach;
 
         /// <summary>Si el jugador puede pedir la nave: está en su base, fuera del lugar donde se va a posar.</summary>
-        public bool CanRequestShip => _authority != null && _authority.HasAccess(playerId) && PlayerInside && ship != null
+        public bool CanRequestShip => _authority != null && _authority.HasAccess(playerId) && PlayerInside && !player!.InterfaceOpen && ship != null
             && !ship.InManeuver && !ship.PlayerAboard && !_authority.Parking.Contains(ship.Authority)
             && Local(player!.transform.position).z < _body!.ParkPoint.z - PadHalfLength;
 

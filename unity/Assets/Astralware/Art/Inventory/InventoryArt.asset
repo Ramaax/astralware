@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b7958ec9a4c4e72b681d1c3e8829f4c, type: 3}
+  m_Name: InventoryArt
+  m_EditorClassIdentifier: Astralware.Game::Astralware.Game.Inventory.InventoryArt
+  panel: {fileID: 11400000, guid: 675f44e9ecf89224fa25a4c992c7fa66, type: 2}
+  styles: {fileID: 7433441132597879392, guid: 6e016cea036d85549838825e6a0d4902, type: 3}
+  suit: {fileID: 2800000, guid: 98a45572aa74d3645bd89cb5012b400f, type: 3}
+  mineralShadow: {fileID: 2800000, guid: 91fe47fc235a4c14c9c17e863b0573f4, type: 3}
+  backpackShadow: {fileID: 2800000, guid: 53be398cb5e1521488b41d02e724e3c6, type: 3}
+  items:
+  - {fileID: 2800000, guid: 77c05bb60767b4945af0d567d1bdac0f, type: 3}
+  - {fileID: 2800000, guid: 2766a820b1a586940a0ef79c8d2925a2, type: 3}
+  - {fileID: 2800000, guid: e3e79227a446e9d438f6869af52b97fe, type: 3}
+  - {fileID: 2800000, guid: 042f4f8fae30f184997be5d62edb394e, type: 3}
+  - {fileID: 2800000, guid: cb73510d07fe7374d971563c0b1e547c, type: 3}
+  - {fileID: 2800000, guid: 201f42b537452ed4ea70be4702362f20, type: 3}
+  - {fileID: 2800000, guid: 1581bf89f7ef8724189fd20e0ea0deb8, type: 3}
+  - {fileID: 2800000, guid: 8050873f648a5584fa16287ba90b8ab3, type: 3}
+  - {fileID: 2800000, guid: c46d6145d40cb434f9a5673a8a811e8b, type: 3}
+  - {fileID: 2800000, guid: 5b426234e97e7764d8642631f3fd81a5, type: 3}
+  - {fileID: 2800000, guid: c7079ccbc4ad7d746a852a9377f4fbaa, type: 3}
+  - {fileID: 2800000, guid: 002d73c5e7747134a8e480c2af3bc8ed, type: 3}
+  - {fileID: 2800000, guid: bc831826b4f78834da2898c04a0ab54f, type: 3}
+  - {fileID: 2800000, guid: c9f6d08094caffa4a834d757bee8defa, type: 3}

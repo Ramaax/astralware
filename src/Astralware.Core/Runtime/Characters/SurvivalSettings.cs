@@ -41,6 +41,7 @@ namespace Astralware.Core.Characters
             var character = data.Character;
             _tiers = data.Resources.Tiers;
             MaxIntegrity = suit.Hp;
+            PlateSlots = suit.Plates;
             LoadCells = suit.InventoryColumns * suit.InventoryRows;
             DownedDuration = TimeSpan.FromSeconds(character.DownedSeconds);
             CrawlSpeed = Positive(character.CrawlSpeed ?? prototype?.CrawlSpeed, "character.crawlSpeed");
@@ -53,6 +54,9 @@ namespace Astralware.Core.Characters
 
         /// <summary>Integridad completa del traje: es la salud del jugador (GDD §7).</summary>
         public int MaxIntegrity { get; }
+
+        /// <summary>Huecos de placa del traje.</summary>
+        public int PlateSlots { get; }
 
         /// <summary>Celdas del inventario del traje.</summary>
         public int LoadCells { get; }

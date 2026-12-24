@@ -1,0 +1,31 @@
+{
+  "source": "GDD §8",
+  "status": {
+    "columns": "balance",
+    "rows": "balance",
+    "maxStack": "balance",
+    "resourceTier": "confirmed"
+  },
+  "notes": [
+    "Tamaños de la tabla del GDD §8. No incluye las armas pesadas, francotiradores ni naves empaquetadas: todavía no hay modelos concretos.",
+    "resourceTier: el material se apila según su tier (resources.json) y no declara maxStack.",
+    "Los materiales son los T1 de la lista provisional [P] del GDD §5.",
+    "Los nombres de armas y máquinas son genéricos: los ítems no se diseñan todavía (DECISIONS #023)."
+  ],
+  "items": [
+    { "id": "iron", "name": "Hierro", "columns": 1, "rows": 1, "resourceTier": 1 },
+    { "id": "copper", "name": "Cobre", "columns": 1, "rows": 1, "resourceTier": 1 },
+    { "id": "aluminium", "name": "Aluminio", "columns": 1, "rows": 1, "resourceTier": 1 },
+    { "id": "silicon", "name": "Silicio", "columns": 1, "rows": 1, "resourceTier": 1 },
+    { "id": "carbon", "name": "Carbono", "columns": 1, "rows": 1, "resourceTier": 1 },
+    { "id": "sulfur", "name": "Azufre", "columns": 1, "rows": 1, "resourceTier": 1 },
+    { "id": "ammo", "name": "Munición convencional", "columns": 1, "rows": 1, "maxStack": 250 },
+    { "id": "plate", "name": "Placa", "columns": 1, "rows": 1, "maxStack": 10 },
+    { "id": "medkit", "name": "Kit personal", "columns": 1, "rows": 1, "maxStack": 10 },
+    { "id": "pistol", "name": "Pistola", "columns": 2, "rows": 1, "maxStack": 1 },
+    { "id": "smg", "name": "Subfusil", "columns": 3, "rows": 2, "maxStack": 1 },
+    { "id": "rifle", "name": "Rifle", "columns": 4, "rows": 2, "maxStack": 1 },
+    { "id": "miner", "name": "Farmeador", "columns": 3, "rows": 3, "maxStack": 1 },
+    { "id": "solarPanel", "name": "Panel solar", "columns": 3, "rows": 3, "maxStack": 1 }
+  ]
+}

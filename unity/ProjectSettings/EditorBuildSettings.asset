@@ -32,5 +32,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Astralware/Scenes/Etapa5_Base.unity
     guid: 7d564ff2a017e4141a9d577e29b2f064
+  - enabled: 1
+    path: Assets/Astralware/Scenes/Etapa6_Inventario.unity
+    guid: 8ff0215c1a7b1e3428bcd425a5f918f9
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
