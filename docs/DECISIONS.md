@@ -23,6 +23,7 @@ Cada decisión: fecha, quién decide, contexto, alternativas descartadas. Nada q
 | 017 | 2026-12-23 | Nave básica T1: se aprueba la primera parte, sin red (modelo, velocidad y manejo). | rama ("está todo perfecto") | Los valores de la escena (50 m/s, choque a 15 m/s) quedan como valores de trabajo; su valor definitivo sigue abierto en OPEN_QUESTIONS #20. |
 | 018 | 2026-12-24 | Aspecto de la base T1: el de "Tier 1, base inicial" de la referencia de rama (`art/base/referencia-bases-t1-t3.png`), en tamaño grande. | rama ("así sería, parece chica, pero debe ser grande") | La base sí lleva los detalles cian del GDD §22, a diferencia del traje y la nave. Las medidas (disco de unos 70 m, cúpula de 45 m), el interior y el lugar de la torreta son propuesta de Claude, aprobada en #019. |
 | 019 | 2026-12-24 | Base T1: se aprueba el modelo (tamaño, distribución, interior y lugar de la torreta). | rama ("está perfecto") | Visto en la vista 3D, antes de integrarlo en Unity. |
+| 020 | 2026-12-24 | Base T1: se aprueba la primera parte, sin red, incluida la salida automática: al subir con Espacio, la base saca la nave. | rama ("ya quedó perfecto") | Cierra OPEN_QUESTIONS #27: el GDD §9 solo definía la entrada automática. Las distancias de la maniobra quedan como valores de trabajo. |
 
 ## Pendientes técnicos
 

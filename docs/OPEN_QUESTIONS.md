@@ -36,7 +36,7 @@ La escena usa valores de prueba (ver `stages/etapa-3.md`); los datos siguen en `
 25. **Caerse de la base (§9).** El GDD no dice qué pasa si un jugador a pie salta fuera de la cubierta. Hoy cae al planeta, muere por
     la caída y reaparece en la base.
 26. **Caja del mercado (§18).** Es una caja exclusiva de la base, aparte de las 4. Todavía no tiene lugar en el modelo.
-27. **Salida de la base (§9).** El GDD define solo la entrada automática. Hoy la salida también es automática, al pedir subir.
+27. ~~Salida de la base~~: cerrada, ver DECISIONS.md #020.
 28. **Volver con el estacionamiento lleno (§9).** La nave queda flotando afuera, pero "acceso solo mediante nave" no dice cómo entra a pie
     el piloto. No pasa en la prueba, que tiene una sola nave.
 29. **Entrar a una base ajena (§16).** Falta definir cómo entran los atacantes. Hoy la entrada ajena frena a naves y personajes.

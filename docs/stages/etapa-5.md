@@ -1,6 +1,6 @@
 # Etapa 5: base nivel 1
 
-Estado: **en curso**. Modelo aprobado por rama (DECISIONS #019). Primera parte, sin red: integrada en Unity, falta que rama la pruebe.
+Estado: **en curso**. Modelo aprobado por rama (DECISIONS #019). Primera parte, sin red: terminada, probada y aprobada por rama (DECISIONS #020).
 
 ## Modelo
 - Exterior según `art/base/referencia-bases-t1-t3.png` (DECISIONS #018). 33.648 triángulos con el interior.
