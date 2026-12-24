@@ -27,9 +27,12 @@ namespace Astralware.Core.Data
         /// <summary>ships.json</summary>
         public ShipsData Ships { get; }
 
+        /// <summary>bases.json</summary>
+        public BasesData Bases { get; }
+
         /// <summary>Crea el conjunto de datos.</summary>
         public BalanceData(UniverseData universe, ResourcesData resources, SuitsData suits, StorageData storage, CharacterData character,
-            ShipsData ships)
+            ShipsData ships, BasesData bases)
         {
             Universe = universe;
             Resources = resources;
@@ -37,6 +40,7 @@ namespace Astralware.Core.Data
             Storage = storage;
             Character = character;
             Ships = ships;
+            Bases = bases;
         }
     }
 
@@ -185,6 +189,38 @@ namespace Astralware.Core.Data
 
         /// <summary>Velocidad de choque que destruye la nave, m/s. Pendiente.</summary>
         public double? DestroyImpactSpeed { get; set; }
+    }
+
+    /// <summary>Bases espaciales (GDD §9).</summary>
+    public sealed class BasesData : DataFile
+    {
+        /// <summary>Slots de tanque, iguales en todos los tiers.</summary>
+        public int Tanks { get; set; }
+
+        /// <summary>Un elemento por tier, T1 a T10.</summary>
+        public List<BaseTierData> Tiers { get; set; } = new List<BaseTierData>();
+    }
+
+    /// <summary>Contenido de un tier de base.</summary>
+    public sealed class BaseTierData
+    {
+        /// <summary>Número de tier, de 1 a 10.</summary>
+        public int Tier { get; set; }
+
+        /// <summary>Puertas de habitación.</summary>
+        public int Doors { get; set; }
+
+        /// <summary>Cajas integradas.</summary>
+        public int Boxes { get; set; }
+
+        /// <summary>Lugares de estacionamiento.</summary>
+        public int ParkingSlots { get; set; }
+
+        /// <summary>Torretas exteriores.</summary>
+        public int Turrets { get; set; }
+
+        /// <summary>Tier más alto de procesador de materiales que habilita.</summary>
+        public int MaxProcessorTier { get; set; }
     }
 
     /// <summary>Almacenamiento (GDD §8).</summary>

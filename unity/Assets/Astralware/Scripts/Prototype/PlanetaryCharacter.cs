@@ -44,6 +44,7 @@ namespace Astralware.Game.Prototype
         private CharacterAuthority? _authority;
         private StepClock? _clock;
         private MotorState _spawn;
+        private Planet? _spawnGround;
         private bool _aboard;
 
         /// <summary>Si está apoyado en el suelo.</summary>
@@ -102,15 +103,51 @@ namespace Astralware.Game.Prototype
             _mining = false;
         }
 
-        /// <summary>Baja de la nave en un punto local del planeta, mirando hacia <paramref name="forward"/>.</summary>
-        public void ExitShip(Vector3d position, Vector3d forward)
+        /// <summary>
+        /// Baja de la nave en un punto local de <paramref name="ground"/> (un planeta o el piso de una base), mirando hacia
+        /// <paramref name="forward"/>.
+        /// </summary>
+        public void ExitShip(Planet ground, Vector3d position, Vector3d forward)
         {
             _aboard = false;
-            _current = MotorState.At(position, forward);
+            PlaceOn(ground, MotorState.At(position, forward));
+        }
+
+        /// <summary>Lugar donde reaparece después de morir. Si nadie lo llama, es donde empezó.</summary>
+        public void SetSpawn(Planet ground, Vector3d position, Vector3d forward)
+        {
+            _spawnGround = ground;
+            _spawn = MotorState.At(position, forward);
+        }
+
+        /// <summary>Lo lleva al lugar de reaparición.</summary>
+        public void GoToSpawn() => PlaceOn(_spawnGround!, _spawn);
+
+        /// <summary>Pasa a caminar o caer respecto de otro suelo, sin moverse ni perder velocidad.</summary>
+        public void SwitchGround(Planet ground)
+        {
+            var velocity = _current.HorizontalVelocity + _current.Up * _current.VerticalSpeed;
+            var local = (ScenePosition(_current.Position) - ground.transform.position).ToDouble();
+            var up = local.Normalized;
+            var vertical = Vector3d.Dot(velocity, up);
+            var pitch = _pitch;
+            PlaceOn(ground, new MotorState(local, MotorState.At(local, _look).Forward, velocity - up * vertical, vertical, false, _current.Crouching));
+            _pitch = pitch;
+        }
+
+        private void PlaceOn(Planet ground, MotorState state)
+        {
+            if (ground != planet || _world == null)
+            {
+                planet = ground;
+                _world = new UnityMotorWorld(ground.transform, GetComponent<CapsuleCollider>(), _settings);
+            }
+
+            _current = state;
             _previous = _current;
             _look = _current.Forward;
             _pitch = 0f;
-            transform.position = ScenePosition(position);
+            transform.position = ScenePosition(state.Position);
             UpdateRotation(_current.Up);
         }
 
@@ -147,6 +184,7 @@ namespace Astralware.Game.Prototype
             _previous = _current;
             _look = _current.Forward;
             _spawn = _current;
+            _spawnGround = planet;
             _survival = FindAnyObjectByType<SurvivalWorld>();
             if (_survival != null)
             {
@@ -191,8 +229,7 @@ namespace Astralware.Game.Prototype
                 if (_survival!.CanRespawn(_authority))
                 {
                     _authority.Respawn();
-                    _current = _spawn;
-                    _previous = _spawn;
+                    GoToSpawn();
                 }
             }
 

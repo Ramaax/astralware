@@ -99,10 +99,17 @@ namespace Astralware.Game.Ships
             }
 
             GUILayout.BeginArea(new Rect(Screen.width * 0.5f - 300f, Screen.height - 96f, 600f, 86f), GUI.skin.box);
-            GUILayout.Label($"{(_ship.State.Landed ? "Posada" : "En vuelo")}   Velocidad: {_ship.State.Velocity.Magnitude:F0} m/s   Altura: {Mathf.Max(0f, _ship.Altitude):F0} m",
+            GUILayout.Label($"{(_ship.InManeuver ? "Maniobra automática" : _ship.Docked ? "Estacionada" : _ship.State.Landed ? "Posada" : "En vuelo")}   Velocidad: {_ship.State.Velocity.Magnitude:F0} m/s   Altura: {Mathf.Max(0f, _ship.Altitude):F0} m",
                 centered);
+            if (_ship.InManeuver)
+            {
+                GUILayout.Label("La base lleva la nave · V: cámara · clic derecho: mirar alrededor", centered);
+                GUILayout.EndArea();
+                return;
+            }
+
             GUILayout.Label("W/S adelante y atrás · A/D de costado · Espacio/Ctrl subir y bajar · ratón girar · Q/E inclinar", centered);
-            GUILayout.Label(_ship.State.Landed ? "Espacio: despegar · F: bajarse · V: cámara · clic derecho: mirar alrededor"
+            GUILayout.Label(_ship.State.Landed ? $"Espacio: {(_ship.Docked ? "salir de la base" : "despegar")} · F: bajarse · V: cámara · clic derecho: mirar alrededor"
                 : "Ctrl cerca del suelo: aterrizar · V: cámara · clic derecho: mirar alrededor", centered);
             GUILayout.EndArea();
         }
