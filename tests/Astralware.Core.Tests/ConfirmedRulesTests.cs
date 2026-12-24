@@ -53,6 +53,12 @@ public class ConfirmedRulesTests
     }
 
     [Fact]
+    public void Una_nave_lleva_hasta_cuatro_ocupantes()
+    {
+        Assert.Equal(4, _data.Ships.MaxOccupants);
+    }
+
+    [Fact]
     public void Objetos_tirados_desaparecen_a_los_20_minutos_GDD_8()
     {
         Assert.Equal(20, _data.Storage.DroppedItemLifetimeMinutes);

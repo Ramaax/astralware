@@ -46,6 +46,12 @@ namespace Astralware.Game.Prototype
                 Cursor.visible = false;
             }
 
+            // A bordo, los mandos son de la nave.
+            if (_character.IsAboard)
+            {
+                return;
+            }
+
             var move = new Vector2(
                 (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f),
                 (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f));

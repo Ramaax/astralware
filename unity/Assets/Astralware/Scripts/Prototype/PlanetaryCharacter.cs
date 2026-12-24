@@ -44,12 +44,19 @@ namespace Astralware.Game.Prototype
         private CharacterAuthority? _authority;
         private StepClock? _clock;
         private MotorState _spawn;
+        private bool _aboard;
 
         /// <summary>Si está apoyado en el suelo.</summary>
         public bool IsGrounded => _current.Grounded;
 
         /// <summary>Si está agachado.</summary>
         public bool IsCrouching => _current.Crouching;
+
+        /// <summary>Si va en una nave: no camina, y su posición y su cámara las lleva la nave.</summary>
+        public bool IsAboard => _aboard;
+
+        /// <summary>Punto de la cámara.</summary>
+        public Transform? CameraPivot => cameraPivot;
 
         /// <summary>Planeta sobre el que se mueve.</summary>
         public Planet? Planet => planet;
@@ -73,7 +80,7 @@ namespace Astralware.Game.Prototype
         public IReadOnlyList<MaterialAmount> LoadItems => _authority?.Load.Items ?? Array.Empty<MaterialAmount>();
 
         /// <inheritdoc />
-        public ResourceDeposit? FindTarget() => _movement == null || _survival == null || planet == null
+        public ResourceDeposit? FindTarget() => _aboard || _movement == null || _survival == null || planet == null
             ? null
             : planet.Deposits?.FindDeposit(_movement.EyesOf(_current), CharacterInput.AimDirection(_current, Pitch), _survival.Settings.MiningReach);
 
@@ -85,6 +92,27 @@ namespace Astralware.Game.Prototype
 
         /// <summary>Morir estando herido.</summary>
         public void GiveUp() => _authority?.GiveUp();
+
+        /// <summary>Sube a una nave: deja de simularse a pie.</summary>
+        public void EnterShip()
+        {
+            _aboard = true;
+            _move = Vector2.zero;
+            _jumpRequested = false;
+            _mining = false;
+        }
+
+        /// <summary>Baja de la nave en un punto local del planeta, mirando hacia <paramref name="forward"/>.</summary>
+        public void ExitShip(Vector3d position, Vector3d forward)
+        {
+            _aboard = false;
+            _current = MotorState.At(position, forward);
+            _previous = _current;
+            _look = _current.Forward;
+            _pitch = 0f;
+            transform.position = ScenePosition(position);
+            UpdateRotation(_current.Up);
+        }
 
         /// <summary>Configura referencias (fábrica de escena y tests).</summary>
         public void Configure(Planet planetBody, Transform pivot)
@@ -141,6 +169,16 @@ namespace Astralware.Game.Prototype
                 return;
             }
 
+            if (_clock != null)
+            {
+                _clock.UtcNow += TimeSpan.FromSeconds(Time.fixedDeltaTime);
+            }
+
+            if (_aboard)
+            {
+                return;
+            }
+
             var input = new MotorInput(_move.x, _move.y, _look, _run, _crouch, _jumpRequested);
             _previous = _current;
             if (_authority == null)
@@ -149,7 +187,6 @@ namespace Astralware.Game.Prototype
             }
             else
             {
-                _clock!.UtcNow += TimeSpan.FromSeconds(Time.fixedDeltaTime);
                 _current = _authority.Step(_current, new CharacterInput(input, Pitch, _mining), _world, planet!.Deposits, Time.fixedDeltaTime);
                 if (_survival!.CanRespawn(_authority))
                 {
@@ -167,7 +204,7 @@ namespace Astralware.Game.Prototype
 
         private void Update()
         {
-            if (!_started || planet == null)
+            if (!_started || planet == null || _aboard)
             {
                 return;
             }

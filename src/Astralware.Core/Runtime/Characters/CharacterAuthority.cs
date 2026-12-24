@@ -99,6 +99,16 @@ namespace Astralware.Core.Characters
             }
         }
 
+        /// <summary>Muerte instantánea, sin pasar por herido: la explosión de la nave (GDD §6).</summary>
+        public void Kill()
+        {
+            if (Condition != CharacterCondition.Dead)
+            {
+                Integrity = 0;
+                Die();
+            }
+        }
+
         /// <summary>Vuelve con la integridad completa después de morir (GDD §6).</summary>
         public void Respawn()
         {
