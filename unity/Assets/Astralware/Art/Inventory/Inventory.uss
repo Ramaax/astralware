@@ -237,7 +237,7 @@
     height: 46px;
     border-width: 3px;
     border-color: rgb(111, 214, 255);
-    border-radius: 23px;
+    border-radius: 50%;
     background-color: rgb(29, 60, 124);
 }
 
