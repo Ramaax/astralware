@@ -71,7 +71,7 @@ namespace Astralware.Game.Tests
         public IEnumerator La_puerta_cerrada_frena_y_abierta_deja_llegar_a_la_nave()
         {
             yield return new WaitForSeconds(0.5f);
-            yield return WalkTo(new Vector3(0f, 0f, -6.5f), 6f);
+            yield return WalkTo(new Vector3(0f, 0f, -6f), 6f);
             yield return WalkTo(new Vector3(0f, 0f, 0f), 2f);
             Assert.That(InBase.z, Is.LessThan(-3.9f), "La puerta cerrada no deja pasar");
 
@@ -167,7 +167,9 @@ namespace Astralware.Game.Tests
             yield return new WaitForSeconds(0.5f);
             var over = Home.transform.TransformPoint(new Vector3(45f, 0f, 0f)) - Home.Ground.transform.position;
             Player.ExitShip(Home.Ground, over.ToDouble(), Home.transform.forward.ToDouble());
-            yield return Until(() => Player.Condition == CharacterCondition.Dead, 60f);
+
+            // La caída lo deja herido, y el estado herido dura 60 s (GDD §6).
+            yield return Until(() => Player.Condition == CharacterCondition.Dead, 110f);
             Assert.That(Player.Condition, Is.EqualTo(CharacterCondition.Dead));
             Assert.That(_world!.World.Planet.AltitudeAt(Player.transform.position), Is.LessThan(5f));
 
@@ -188,14 +190,14 @@ namespace Astralware.Game.Tests
 
         private IEnumerator OpenDoorAndBoard()
         {
-            yield return WalkTo(new Vector3(0f, 0f, -6.5f), 6f);
+            yield return WalkTo(new Vector3(0f, 0f, -6f), 6f);
             Assert.That(Home.ToggleDoor(), Is.True);
             yield return WalkToShipAndBoard();
         }
 
         private IEnumerator WalkToShipAndBoard()
         {
-            yield return WalkTo(new Vector3(0f, 0f, -6.5f), 6f);
+            yield return WalkTo(new Vector3(0f, 0f, -6f), 6f);
             yield return new WaitForSeconds(0.7f);
             yield return WalkTo(new Vector3(0f, 0f, -1.5f), 6f);
             yield return Until(() => Ship.CanBoard, 1f);

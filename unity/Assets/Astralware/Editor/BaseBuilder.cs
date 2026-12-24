@@ -186,27 +186,42 @@ namespace Astralware.Game.Editor
             var group = new GameObject("Luces").transform;
             group.SetParent(root, false);
             var white = new Color(1f, 0.95f, 0.88f);
-            var cyan = new Color(0.3f, 0.85f, 1f);
-            foreach (var (position, color, intensity, range) in new[]
+
+            // Desde el techo hacia abajo: un punto de luz tan cerca lo quemaría.
+            foreach (var (position, intensity, range) in new[]
                      {
-                         (new Vector3(0f, 8f, 14.5f), white, 34f, 24f),
-                         (new Vector3(0f, 8f, 6f), white, 34f, 24f),
-                         (new Vector3(0f, 7.5f, -0.5f), white, 24f, 20f),
-                         (new Vector3(0f, 4.1f, -8.5f), white, 9f, 14f),
-                         (new Vector3(0f, 4.1f, -14.5f), white, 9f, 14f),
-                         (new Vector3(0f, 6f, 28f), new Color(1f, 0.75f, 0.5f), 30f, 22f),
-                         (new Vector3(0f, -14f, 0f), cyan, 60f, 34f),
+                         (new Vector3(0f, 9f, 14.5f), 40f, 24f),
+                         (new Vector3(0f, 9f, 7f), 40f, 24f),
+                         (new Vector3(0f, 9f, 1.5f), 26f, 20f),
+                         (new Vector3(0f, 4.4f, -8.5f), 10f, 14f),
+                         (new Vector3(0f, 4.4f, -14.5f), 10f, 14f),
                      })
             {
-                var light = new GameObject("Luz").AddComponent<Light>();
-                light.transform.SetParent(group, false);
-                light.transform.localPosition = position;
-                light.type = LightType.Point;
-                light.color = color;
-                light.intensity = intensity;
-                light.range = range;
-                light.shadows = LightShadows.None;
+                var lamp = AddLight(group, LightType.Spot, position, white, intensity, range);
+                lamp.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                lamp.spotAngle = 165f;
+                lamp.innerSpotAngle = 90f;
             }
+
+            // Relleno suave para los techos, la entrada y la panza de la base.
+            AddLight(group, LightType.Point, new Vector3(0f, 6.8f, 11f), white, 4f, 16f);
+            AddLight(group, LightType.Point, new Vector3(0f, 6.8f, 3.5f), white, 4f, 16f);
+            AddLight(group, LightType.Point, new Vector3(0f, 2.3f, -11.8f), white, 2.5f, 12f);
+            AddLight(group, LightType.Point, new Vector3(0f, 6f, 28f), new Color(1f, 0.75f, 0.5f), 30f, 22f);
+            AddLight(group, LightType.Point, new Vector3(0f, -14f, 0f), new Color(0.3f, 0.85f, 1f), 60f, 34f);
+        }
+
+        private static Light AddLight(Transform parent, LightType type, Vector3 position, Color color, float intensity, float range)
+        {
+            var light = new GameObject("Luz").AddComponent<Light>();
+            light.transform.SetParent(parent, false);
+            light.transform.localPosition = position;
+            light.type = type;
+            light.color = color;
+            light.intensity = intensity;
+            light.range = range;
+            light.shadows = LightShadows.None;
+            return light;
         }
 
         // El traje guardado, mirando hacia la sala.

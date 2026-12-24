@@ -57,8 +57,8 @@ namespace Astralware.Game.Bases
             var homePlace = spawn + up * Altitude;
             var right = Vector3d.Cross(up, ahead);
 
-            // La ajena, a la vista de quien sale, un poco a la derecha.
-            var otherPlace = (homePlace + ahead * 380 + right * 260).Normalized * homePlace.Magnitude;
+            // La ajena, a la vista de quien sale, un poco a la derecha y más arriba: a la misma altura la taparía el horizonte.
+            var otherPlace = homePlace + ahead * 380 + right * 180 + up * 40;
             var home = Create(basePrefab, "Base propia", world, ship, homePlace, ahead, PlayerId, settings.WithPlayerControls);
             var other = Create(basePrefab, "Base ajena", world, ship, otherPlace, homePlace - otherPlace, OtherId, settings.WithPlayerControls);
             return new BaseTestScene(world, ship, home, other);
