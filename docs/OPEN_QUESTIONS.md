@@ -28,6 +28,14 @@ La escena usa valores de prueba (ver `stages/etapa-3.md`); los datos siguen en `
 21. **Interior de la nave (§2).** Si se puede caminar por dentro, en tierra o en vuelo, o si solo se ocupan asientos.
 22. **Atropellar (§4, §12).** Qué pasa si la nave golpea a un jugador a pie. Hoy lo atraviesa.
 
+## Etapa 5: base nivel 1
+
+23. **Estacionamiento de las bases T2 y T3 (§9).** La referencia de rama dice "hasta 3 naves" y "hasta 5 naves"; el GDD dice 2 y 2.
+    No afecta a la base T1, que tiene 1 en los dos.
+24. **Energía de la base (§9).** La referencia nombra "energía base"; el GDD solo define energía para las instalaciones de los planetas.
+25. **Caerse de la base (§9).** El GDD no dice qué pasa si un jugador a pie salta fuera de la cubierta.
+26. **Caja del mercado (§18).** Es una caja exclusiva de la base, aparte de las 4. Todavía no tiene lugar en el modelo.
+
 ## Bloquean fases 2 a 3
 
 1. ~~Titanio y onboarding~~: cerrada, ver DECISIONS.md #007.

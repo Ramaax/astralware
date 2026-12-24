@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-24
+- Etapa 5, primer paso: modelo de la base T1 según la referencia de rama, todavía sin integrar en Unity. Ver `docs/stages/etapa-5.md`.
+
 ## 2026-12-23
 - Etapa 4, primera parte: nave básica T1 según la referencia de rama, con vuelo, aterrizaje, dos cámaras y destrucción por choque en una escena sin red. Ver `docs/stages/etapa-4.md`.
 - Etapa 3: integridad del traje T1, daño por caída, estado herido y minería manual, decididos por el servidor. Ver `docs/stages/etapa-3.md`.
