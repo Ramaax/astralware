@@ -28,6 +28,13 @@ La escena usa valores de prueba (ver `stages/etapa-3.md`); los datos siguen en `
 21. **Interior de la nave (§2).** Si se puede caminar por dentro, en tierra o en vuelo, o si solo se ocupan asientos.
 22. **Atropellar (§4, §12).** Qué pasa si la nave golpea a un jugador a pie. Hoy lo atraviesa.
 
+## Inventario (etapa 6)
+
+- **Traje e inventario (§7).** El GDD agranda el inventario con cada tier de traje. Con las mochilas (DECISIONS #021) falta decidir
+  si el traje lo sigue agrandando.
+- **Rendimiento de la roca en bruto (§4, §8, §12).** Cuánto material refinado da cada roca y cuánto tarda en salir del yacimiento
+  (DECISIONS #020).
+
 ## Bloquean fases 2 a 3
 
 1. ~~Titanio y onboarding~~: cerrada, ver DECISIONS.md #007.
