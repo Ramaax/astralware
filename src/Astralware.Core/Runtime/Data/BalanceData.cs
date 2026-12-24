@@ -226,6 +226,18 @@ namespace Astralware.Core.Data
     /// <summary>Almacenamiento (GDD §8).</summary>
     public sealed class StorageData : DataFile
     {
+        /// <summary>Columnas del inventario personal sin mochila.</summary>
+        public int PersonalColumns { get; set; }
+
+        /// <summary>Filas del inventario personal sin mochila.</summary>
+        public int PersonalRows { get; set; }
+
+        /// <summary>Columnas de la Carga sin mochila.</summary>
+        public int CargoColumns { get; set; }
+
+        /// <summary>Filas de la Carga sin mochila.</summary>
+        public int CargoRows { get; set; }
+
         /// <summary>Columnas de la caja estándar integrada de base.</summary>
         public int BaseBoxColumns { get; set; }
 

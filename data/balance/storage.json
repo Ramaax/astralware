@@ -1,14 +1,25 @@
 {
-  "source": "GDD §8",
+  "source": "GDD §8, DECISIONS #021 y #022",
   "status": {
+    "personalColumns": "balance",
+    "personalRows": "balance",
+    "cargoColumns": "balance",
+    "cargoRows": "balance",
     "baseBoxColumns": "balance",
     "baseBoxRows": "balance",
     "quickbarSlots": "balance",
     "droppedItemLifetimeMinutes": "confirmed"
   },
-  "notes": [],
-  "baseBoxColumns": 6,
-  "baseBoxRows": 5,
+  "notes": [
+    "personal y cargo: tamaños sin mochila equipada. La Carga solo admite minerales en bruto.",
+    "personal reemplaza al 6x3 del traje T1 de suits.json. Si el traje además agranda el inventario sigue abierto (OPEN_QUESTIONS #31)."
+  ],
+  "personalColumns": 8,
+  "personalRows": 3,
+  "cargoColumns": 3,
+  "cargoRows": 3,
+  "baseBoxColumns": 8,
+  "baseBoxRows": 12,
   "quickbarSlots": 8,
   "droppedItemLifetimeMinutes": 20
 }

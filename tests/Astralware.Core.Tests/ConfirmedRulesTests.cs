@@ -83,13 +83,13 @@ public class ConfirmedRulesTests
     }
 
     [Theory]
-    [InlineData(1, 30000)]
-    [InlineData(2, 3000)]
-    [InlineData(3, 1500)]
-    [InlineData(4, 300)]
-    public void Capacidad_de_caja_llena_coincide_con_el_GDD_8(int tier, int expected)
+    [InlineData(1, 96000)]
+    [InlineData(2, 9600)]
+    [InlineData(3, 4800)]
+    [InlineData(4, 960)]
+    public void Capacidad_de_caja_llena_con_los_stacks_del_GDD_8(int tier, int expected)
     {
-        // Cifras derivadas que el GDD da para la caja [B] de 6x5.
+        // Caja de 8x12 decidida por rama (DECISIONS #022); reemplaza a la de 6x5 del GDD.
         var cells = _data.Storage.BaseBoxColumns * _data.Storage.BaseBoxRows;
         Assert.Equal(expected, cells * _data.Resources.Tiers[tier - 1].StackSize);
     }

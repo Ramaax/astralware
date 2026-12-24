@@ -82,6 +82,7 @@ namespace Astralware.Core.Data
             });
             ValidateStatusKeys(storage, "storage.json", new[]
             {
+                "personalColumns", "personalRows", "cargoColumns", "cargoRows",
                 "baseBoxColumns", "baseBoxRows", "quickbarSlots", "droppedItemLifetimeMinutes",
             });
 
