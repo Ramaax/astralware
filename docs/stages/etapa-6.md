@@ -24,6 +24,7 @@ Escena `Etapa6_Inventario`: la de la etapa 5 con inventario y cajas que se abren
 - **Ratón:** arrastrar mueve, combina, asigna a la barra rápida o tira al suelo; Shift+clic pasa entre la caja y el jugador; clic derecho
   divide.
 - Los estilos están en `Art/Inventory/Inventory.uss`. El panel, las imágenes y la escena se rehacen desde el menú Astralware, Etapa 6.
+- Solo se abre a pie y sin estar herido (provisorio: el GDD no lo define). Lo tirado se ve como un cubo liso.
 - Capturas de 1920×1080 en `art/inventario/`.
 
 ## Verificación
@@ -34,6 +35,9 @@ Escena `Etapa6_Inventario`: la de la etapa 5 con inventario y cajas que se abren
 ## Falta
 - Los dibujos definitivos de los ítems: los de ahora son provisorios (DECISIONS #023).
 - La roca en bruto en la minería. Hasta entonces sigue la de la etapa 3, que suma unidades y cuenta las 18 celdas del traje T1.
+- Equipar placas y mochila, y usar los ítems con las teclas 1 a 8.
+- La caja de muerte con el inventario (GDD §6): hoy al morir no se pierde nada.
+- El personaje del panel es una imagen fija del modelo.
 - La refinadora de nave.
 - La parte en red.
 
